@@ -166,8 +166,7 @@ export function AppChooser() {
                   </span>
                   <span className="mt-3 block text-base font-semibold">Admin Panel</span>
                   <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">
-                    Dashboard, user management and the DTR template create accounts, set roles and
-                    edit the sheet headings.
+                    Accounts, access and system settings.
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
@@ -204,8 +203,7 @@ export function AppChooser() {
                   </span>
                   <span className="mt-3 block text-base font-semibold">{APP.name}</span>
                   <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">
-                    Daily Time Records, Official Business forms and imports everything the portal
-                    does today.
+                    File your time records and work forms.
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
@@ -232,8 +230,7 @@ export function AppChooser() {
                   </span>
                   <span className="mt-3 block text-base font-semibold">HR Approvals</span>
                   <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">
-                    Review Official Business requests, approve or reject them, and sign departures
-                    and arrivals.
+                    Review and track Official Business requests.
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
@@ -260,8 +257,7 @@ export function AppChooser() {
                     <span className="text-base font-semibold">RGC Asset Inventory</span>
                   </span>
                   <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">
-                    Track company assets, issuances and assignments. This module is being built the
-                    door is here, the rooms come later.
+                    Manage assets, showrooms and reports across all offices.
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
@@ -298,8 +294,7 @@ export function AppChooser() {
                     <span className="text-base font-semibold">Showroom Updates</span>
                   </span>
                   <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">
-                    Keep the SR status board current: what each showroom still needs, who owns it
-                    and when it opens.
+                    Keep showroom status and openings current
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">

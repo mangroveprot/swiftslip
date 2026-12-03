@@ -2,7 +2,7 @@ name: Deploy to Render
 
 on:
   push:
-    branches: [main] # change to the branch your Render service uses
+    branches: [main]
 
 jobs:
   deploy:

@@ -1,8 +1,3 @@
-/**
- * The admin panel's audit trail: one best-effort row per notable action.
- * Writing a log must never break the action it describes, `log()` swallows
- * every failure and only reports it to the server log.
- */
 import { BaseService } from '../../../core/engine';
 import { ErrorResponse, ServiceResponse } from '../../../common/shared';
 import { logger } from '../../../common/shared/services';

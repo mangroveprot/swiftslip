@@ -65,8 +65,7 @@ export const EXTERNAL_APPS = {
     label: "Regasco Ticketing System",
     url: "https://ticketing.regasco.ph:2424/regasco-ticketing-system",
     logo: "https://ticketing.regasco.ph:2424/regasco-ticketing-system/assets/logo.png",
-    description:
-      "Raise and track IT support tickets. Opens in a new browser tab, so this page stays where it is.",
+    description: "Raise and track IT support tickets",
   },
 } as const;
 

@@ -222,8 +222,8 @@ export function DataRetention() {
       : draft.formTypes.length === 0
         ? { tone: "warn" as const, text: "No form types ticked" }
         : previewMatchesSaved
-          ? { tone: "ok" as const, text: "Preview ready" }
-          : { tone: "warn" as const, text: "Not previewed yet" };
+          ? { tone: "ok" as const, text: "Review ready" }
+          : { tone: "warn" as const, text: "Not reviewed yet" };
 
   return (
     <section className="mx-auto w-full max-w-6xl rounded-2xl border bg-card p-6 shadow-sm sm:p-10">
@@ -231,8 +231,8 @@ export function DataRetention() {
         <div className="min-w-0 flex-1">
           <PageTitle as="h2">Data retention</PageTitle>
           <p className="mt-2 max-w-[40rem] text-[15px] leading-7 text-muted-foreground">
-            Choose how long forms are kept. Nothing is ever deleted on its own: an admin opens the
-            list here, then deletes from it.
+            Choose how long forms are kept. Old forms are only deleted after an admin reviews them
+            and confirms.
           </p>
         </div>
         <AdminClock />
@@ -248,10 +248,7 @@ export function DataRetention() {
             aria-label="Delete old forms when a cleanup runs"
           />
           <span className="min-w-0">
-            <span className="block text-sm font-medium">Delete old forms when a cleanup runs</span>
-            <span className="mt-0.5 block text-sm text-muted-foreground">
-              While off, nothing is deleted, whatever the settings below say.
-            </span>
+            <span className="block text-sm font-medium">Allow cleanup</span>
           </span>
         </label>
 
@@ -304,7 +301,7 @@ export function DataRetention() {
             ) : null}
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            Forms older than {periodLabel} are eligible for cleanup, oldest first.
+            Forms older than {periodLabel} can be cleaned up..
           </p>
           {daysValid ? null : (
             <p className="mt-2 text-xs font-medium text-destructive">
@@ -328,10 +325,7 @@ export function DataRetention() {
       </SettingRow>
 
       {/* ── The forms it covers ──────────────────────────────────────────── */}
-      <SettingRow
-        title="Form types"
-        description="Tick the types to clean up. Counts are forms past the keep period."
-      >
+      <SettingRow title="Form types" description="Choose which types to clean up.">
         <div className="flex items-center justify-end">
           <button type="button" className={cn(LINK, "text-xs")} onClick={toggleAll}>
             {allTicked ? "Clear all" : "Select all"}
@@ -409,7 +403,7 @@ export function DataRetention() {
           ) : (
             <Eye className="size-4" aria-hidden="true" />
           )}
-          Preview and clean up
+          Review and clean up
         </Button>
 
         <p className="mt-3 flex items-center gap-2 text-sm">

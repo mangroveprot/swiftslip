@@ -313,9 +313,8 @@ export function Backup() {
         <div className="min-w-0 flex-1">
           <PageTitle as="h2">Backup</PageTitle>
           <p className="mt-2 max-w-[40rem] text-[15px] leading-7 text-muted-foreground">
-            Saves a copy of every database you have configured to your Google Drive. Attachments are
-            not included, because they are too large to copy through this server. The Storage page
-            looks after those.
+            Back up your databases to Google Drive. Attachments aren't included. The Storage page
+            covers those.
           </p>
         </div>
         <AdminClock />

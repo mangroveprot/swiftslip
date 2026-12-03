@@ -127,7 +127,7 @@ export function LoginForm() {
       <div className="w-full max-w-[25rem] rounded-xl border border-border/80 bg-card p-7 sm:p-9">
         <BrandLockup wordAs="h1" />
         <p className="mt-4 text-sm leading-relaxed text-foreground/70">
-          Sign in with the ID number and password issued by your administrator.
+          Sign in with your ID number and password.
         </p>
 
         <form onSubmit={submit} noValidate className="mt-7 space-y-5">
@@ -236,7 +236,7 @@ export function LoginForm() {
               htmlFor="remember-me"
               className="cursor-pointer text-[0.8125rem] font-medium text-foreground/80"
             >
-              Remember Me
+              Remember me
             </label>
           </div>
 
@@ -257,10 +257,8 @@ export function LoginForm() {
           </button>
         </form>
 
-        <p className="mt-7 border-t border-border pt-5 text-xs leading-relaxed text-foreground/60">
-          Forgot your password? Ask an administrator to reset it. For your security, a session ends
-          on its own after {SESSION.maxAgeSeconds / 3600} hours, or{" "}
-          {SESSION.rememberMaxAgeSeconds / 86400} days when “Remember Me” is ticked.
+        <p className="mt-7 border-t border-border pt-5 text-center text-xs leading-relaxed text-foreground/60">
+          Forgot your password? Contact your administrator.
         </p>
       </div>
     </main>

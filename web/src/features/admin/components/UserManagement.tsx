@@ -82,14 +82,12 @@ const ACCESS_LEVELS: Array<{ value: Role; label: string; blurb: string }> = [
   {
     value: "admin",
     label: "Administrator",
-    blurb:
-      "Full access. Opens the Admin Panel to manage accounts, app access, activity logs, retention and storage. Can also file their own forms.",
+    blurb: "Manages accounts, app access, activity logs and system settings.",
   },
   {
     value: "user",
     label: "Staff",
-    blurb:
-      "Files their own DTR, OB, LOA, COS, overtime and liquidation forms, and manages their own account. No Admin Panel.",
+    blurb: "Opens the apps allowed in App access. No Admin Panel",
   },
 ];
 
