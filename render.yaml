@@ -29,6 +29,13 @@ services:
         sync: false
       - key: SESSION_SECRET
         sync: false
+      # Cloudflare Turnstile (sign-in human check). Set BOTH or NEITHER.
+      # The site key is public; the secret key is not. `sync: false` = type
+      # them into the Render dashboard (or api/.env locally), never in git.
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL

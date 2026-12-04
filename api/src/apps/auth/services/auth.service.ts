@@ -6,6 +6,7 @@ import { UserRepository } from '../../users/repositories';
 import { ProfileRepository } from '../../profile/repositories';
 import { ActivityLogService } from '../../activity-log/services';
 import { AccessService } from '../../access/services';
+import TurnstileService from './turnstile.service';
 
 /**
  * Sign-in throttling, failures allowed per ID number / per IP in the window.
@@ -26,7 +27,7 @@ class AuthService {
 
   /** The account for that ID number + password, or UNAUTHORIZED. */
   async signIn(
-    input: { idNumber: string; password: string },
+    input: { idNumber: string; password: string; turnstileToken?: string },
     ip: string,
   ): Promise<ServiceResponse<SessionUser>> {
     try {
@@ -49,6 +50,20 @@ class AuthService {
           'TOO_MANY_REQUESTS',
           `Too many sign-in attempts. Please wait ${FAILURE_WINDOW_MINUTES} minutes and try again.`,
         );
+      }
+
+      // The human check runs before any password work, and a failed token is
+      // not counted as a password failure: otherwise an attacker could lock
+      // real accounts out by sending bad tokens. A Cloudflare outage is a 503,
+      // not "wrong password", so the screen can say what actually happened.
+      const human = await TurnstileService.verify(input.turnstileToken, ip);
+      if (!human.ok) {
+        throw human.reason === 'unavailable'
+          ? new ErrorResponse(
+              'SERVICE_UNAVAILABLE',
+              'The human verification could not be reached. Please try again in a moment.',
+            )
+          : new ErrorResponse('CAPTCHA_FAILED');
       }
 
       const account = idNumber
@@ -132,6 +147,16 @@ class AuthService {
       actorNumber: user.idNumber,
       ip,
     });
+  }
+
+  /** What the sign-in screen needs before anyone is signed in. Public. */
+  async publicConfig(): Promise<
+    ServiceResponse<{ turnstileSiteKey: string | null }>
+  > {
+    return {
+      success: true,
+      document: { turnstileSiteKey: TurnstileService.siteKey },
+    };
   }
 
   /**

@@ -8,6 +8,25 @@ import type { SessionUser } from '@swiftslip/shared/types';
 import { AuthService, SessionService } from '../services';
 
 class AuthController {
+  /**
+   * Public sign-in settings. Today that is only the Turnstile site key, which
+   * the browser needs before it can render the widget. No secrets, no user.
+   */
+  static async signInConfig(_req: Request, res: Response): Promise<void> {
+    try {
+      const response = await AuthService.publicConfig();
+      if (response.success) {
+        // A changed key applies on the next page load, not in five minutes.
+        res.setHeader('Cache-Control', 'no-store');
+        ApiResponse.success(res, response, 200);
+      } else {
+        throw response;
+      }
+    } catch (error) {
+      ApiResponse.error(res, error as ErrorResponseType);
+    }
+  }
+
   static async signIn(req: Request, res: Response): Promise<void> {
     try {
       const response = await AuthService.signIn(req.body, req.ip ?? '');

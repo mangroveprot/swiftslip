@@ -12,7 +12,7 @@ dotenv.config();
  * `config` below, (3) documenting it in `.env.example`. Everything else in
  * the API imports `config` from here.
  */
-const EnvSchema = z.object({
+const EnvObject = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
     .default('development'),
@@ -50,6 +50,13 @@ const EnvSchema = z.object({
     .int()
     .positive()
     .default(60 * 60 * 24 * 30),
+
+  // Cloudflare Turnstile on the sign-in screen (managed mode). The site key is
+  // public and handed to the browser by GET /api/auth/config; the secret key is
+  // SECRET and only used server-side to check the token. Leave BOTH unset to
+  // switch the human check off (the sign-in screen then looks as it always did).
+  TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+  TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
 
   // Supabase (Dashboard → Project Settings → API)
   SUPABASE_URL: z
@@ -170,6 +177,27 @@ const EnvSchema = z.object({
   BACKUP_HISTORY_LIMIT: z.coerce.number().int().positive().max(50).default(20),
 });
 
+/**
+ * Cross-field rules, kept apart from the shape so the object above keeps its
+ * ordinary indentation and diffs stay readable.
+ */
+const EnvSchema = EnvObject.superRefine((env, ctx) => {
+  // Half a Turnstile setup is worse than none: the widget would render with a
+  // key the server cannot check (or the server would demand a token the page
+  // never shows). Fail at boot with the exact variable to add.
+  const site = Boolean(env.TURNSTILE_SITE_KEY);
+  const secret = Boolean(env.TURNSTILE_SECRET_KEY);
+  if (site !== secret) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: [site ? 'TURNSTILE_SECRET_KEY' : 'TURNSTILE_SITE_KEY'],
+      message:
+        'must be set together with ' +
+        (site ? 'TURNSTILE_SECRET_KEY' : 'TURNSTILE_SITE_KEY'),
+    });
+  }
+});
+
 /** Treat `FOO=` (empty string) the same as "not set". */
 function readEnv(): Record<string, string | undefined> {
   const out: Record<string, string | undefined> = {};
@@ -224,6 +252,13 @@ function buildConfig() {
       cookieName: env.SESSION_COOKIE_NAME,
       maxAgeSeconds: env.SESSION_MAX_AGE_SECONDS,
       rememberMaxAgeSeconds: env.SESSION_REMEMBER_MAX_AGE_SECONDS,
+    },
+    // Cloudflare Turnstile. `enabled` means both halves are present; without it
+    // the sign-in screen hides the widget and the API skips the check.
+    turnstile: {
+      siteKey: env.TURNSTILE_SITE_KEY,
+      secretKey: env.TURNSTILE_SECRET_KEY,
+      enabled: Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY),
     },
     gemini: {
       /** `undefined` means the AI features answer "not configured". */

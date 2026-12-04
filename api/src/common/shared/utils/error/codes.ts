@@ -34,6 +34,11 @@ const ErrorCodes = {
     message: 'You are not allowed to do this.',
     statusCode: 403,
   },
+  CAPTCHA_FAILED: {
+    code: 'CAPTCHA_FAILED',
+    message: 'Please complete the verification and try again.',
+    statusCode: 403,
+  },
   NOT_FOUND_ERROR: {
     code: 'NOT_FOUND_ERROR',
     message: 'The requested item could not be found.',

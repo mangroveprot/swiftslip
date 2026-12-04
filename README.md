@@ -75,9 +75,12 @@ toasts as before.
 All secrets live in **`api/.env`** (see `api/.env.example`): `SUPABASE_URL`,
 `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET` (32+ chars, `openssl rand -hex 32`), optional
 `GEMINI_API_KEY` / `GEMINI_MODEL`, optional `RGC_INVENTORY_DATABASE_URL` (unset = inventory answers
-503), `CORS_ORIGIN`, `PORT`. New variables go in `api/src/core/config/index.ts` **and**
-`api/.env.example`, nowhere else. In production `CORS_ORIGIN` is required (the app refuses to boot
-without it), and set `TRUST_PROXY=1` when a reverse proxy sits in front of the API.
+503), `CORS_ORIGIN`, `PORT`. Optional `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` switch on the
+Cloudflare Turnstile human check on the sign-in screen (set both or neither; the public site key is
+served to the browser through `GET /api/auth/config`). New variables go in
+`api/src/core/config/index.ts` **and** `api/.env.example`, nowhere else. In production `CORS_ORIGIN`
+is required (the app refuses to boot without it), and set `TRUST_PROXY=1` when a reverse proxy sits
+in front of the API.
 
 The web app has one variable, `VITE_API_URL` (`web/.env.example`). Leave it blank in development
 (Vite proxies `/api` → `http://localhost:9095`) and when `/api` is served from the same domain.
@@ -119,7 +122,8 @@ production will do.
 
 **Deploy on Render:** push to GitHub → *New → Blueprint* → pick the repo. Render builds the `Dockerfile`
 and asks for the `sync: false` values: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`,
-`GEMINI_API_KEY`, `RGC_INVENTORY_DATABASE_URL`. `CORS_ORIGIN` is the site's own public URL,
+`GEMINI_API_KEY`, `RGC_INVENTORY_DATABASE_URL` (and `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` if
+you use the sign-in human check). `CORS_ORIGIN` is the site's own public URL,
 `TRUST_PROXY=1`, and `GET /health` is the health check. Any other Docker host (Railway, Fly, a VPS)
 works the same way: it only needs the image, `PORT`, and those environment variables.
 

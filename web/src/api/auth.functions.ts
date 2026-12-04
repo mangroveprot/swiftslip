@@ -24,6 +24,12 @@ export const signOut = async () => {
   return { ok: true as const };
 };
 
+/** What the sign-in screen needs before anyone is signed in. */
+export type SignInConfig = { turnstileSiteKey: string | null };
+
+export const getSignInConfig = async (): Promise<SignInConfig> =>
+  documentOf(await api.get<SignInConfig>("/auth/config"));
+
 /**
  * Who is signed in right now? `null` when nobody is. Carries the resolved app
  * grants (UI only, the API enforces access on every route).

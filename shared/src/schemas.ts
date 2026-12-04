@@ -52,6 +52,12 @@ export const signInInput = z.object({
   password: z.string().max(200),
   /** "Keep me signed in" for 30 days instead of 12 hours. Defaults on. */
   rememberMe: z.boolean().default(true),
+  /**
+   * Cloudflare Turnstile token. Optional in the shape because a deployment
+   * that has not configured Turnstile must keep working; the API requires it
+   * only when the server has a secret key (see AuthService.signIn).
+   */
+  turnstileToken: z.string().max(2048).optional(),
 });
 
 export const idInput = z.object({ id });

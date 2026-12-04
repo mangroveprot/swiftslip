@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { LoginForm } from "@/features/auth/components/LoginForm";
-import { sessionQueryOptions } from "@/features/auth/queries";
+import { sessionQueryOptions, signInConfigQueryOptions } from "@/features/auth/queries";
 import { seo, pageTitle } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
@@ -15,6 +15,13 @@ export const Route = createFileRoute("/")({
     if (session) {
       throw redirect({ to: "/choose" });
     }
+    // The Turnstile widget needs the public site key before the form paints,
+    // otherwise the card grows by a whole widget once it arrives. This is one
+    // tiny public request; a failure must never stop the login page rendering,
+    // the form shows its own "Try again" row instead.
+    await context.queryClient
+      .ensureQueryData({ ...signInConfigQueryOptions(), revalidateIfStale: true })
+      .catch(() => undefined);
   },
   head: () =>
     seo({

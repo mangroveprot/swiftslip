@@ -7,6 +7,7 @@ import { authenticate } from '../middlewares';
 const router = Router();
 
 router.post('/sign-in', validate(signInInput), AuthController.signIn);
+router.get('/config', AuthController.signInConfig);
 router.post('/sign-out', AuthController.signOut);
 router.get('/session', AuthController.session);
 router.post(

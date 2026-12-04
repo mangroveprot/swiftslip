@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
@@ -10,7 +10,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { SESSION } from "@/config/app";
 import { resetOnboardingSession } from "@/features/profile/onboarding";
 import { profileQueryOptions } from "@/features/profile/queries";
-import { sessionQueryOptions } from "../queries";
+import { sessionQueryOptions, signInConfigQueryOptions } from "../queries";
+import { TurnstilePlaceholder, TurnstileWidget } from "./TurnstileWidget";
 
 /** Shared input shell: flat, hairline border, roomy touch target. */
 const INPUT =
@@ -40,11 +41,25 @@ export function LoginForm() {
   /** True when the pair was rejected, marks both fields invalid. */
   const [rejected, setRejected] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** Cloudflare Turnstile token, or null until the human check passes. */
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  /** Bumped to throw the used/failed widget away and start a fresh check. */
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+
+  const signInConfig = useQuery(signInConfigQueryOptions());
+  const turnstileSiteKey = signInConfig.data?.turnstileSiteKey ?? null;
+  const captchaRequired = Boolean(turnstileSiteKey);
 
   function resetErrors() {
     setFieldErrors({});
     setFormError("");
     setRejected(false);
+  }
+
+  /** A token is single-use: after a failed sign-in, check again. */
+  function resetCaptcha() {
+    setCaptchaToken(null);
+    setCaptchaResetKey((key) => key + 1);
   }
 
   async function submit(e: FormEvent) {
@@ -63,15 +78,26 @@ export function LoginForm() {
       return;
     }
 
+    // The submit button is disabled until the check passes, but Enter in a
+    // field can still submit the form in some browsers.
+    if (captchaRequired && !captchaToken) return;
+
     setBusy(true);
     resetErrors();
     try {
       const result = await signIn({
-        data: { idNumber: idNumber.trim(), password, rememberMe: remember },
+        data: {
+          idNumber: idNumber.trim(),
+          password,
+          rememberMe: remember,
+          turnstileToken: captchaToken ?? undefined,
+        },
       });
       if (!result.ok) {
         setBusy(false);
         setRejected(true);
+        // The token was consumed by the rejected attempt: start a fresh one.
+        resetCaptcha();
         // Deliberately vague, never reveal which half was wrong.
         setFormError("That ID number and password don't match an account.");
         return;
@@ -97,6 +123,9 @@ export function LoginForm() {
     } catch (err) {
       // Server-thrown messages (e.g. a pending migration) are worth showing.
       setBusy(false);
+      // A CAPTCHA failure, a throttle or a server error all leave no usable
+      // token behind; ask for a fresh check before the next attempt.
+      resetCaptcha();
       setFormError(
         err instanceof Error && err.message ? err.message : "Sign-in failed. Please try again.",
       );
@@ -240,21 +269,40 @@ export function LoginForm() {
             </label>
           </div>
 
-          <button
-            type="submit"
-            disabled={busy}
-            aria-busy={busy}
-            className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:-translate-y-px hover:bg-primary/90 focus-visible:ring-4 focus-visible:ring-ring/25 focus-visible:outline-none active:translate-y-0 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
-          >
-            {busy ? (
-              <>
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                Signing in…
-              </>
-            ) : (
-              "Sign in"
-            )}
-          </button>
+          {turnstileSiteKey ? (
+            <TurnstileWidget
+              siteKey={turnstileSiteKey}
+              resetKey={captchaResetKey}
+              onToken={setCaptchaToken}
+            />
+          ) : signInConfig.isPending ? (
+            <TurnstilePlaceholder />
+          ) : signInConfig.isError ? (
+            <TurnstilePlaceholder failed onRetry={() => void signInConfig.refetch()} />
+          ) : null}
+
+          <div className="space-y-2">
+            <button
+              type="submit"
+              disabled={busy || (captchaRequired && !captchaToken)}
+              aria-busy={busy}
+              className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:-translate-y-px hover:bg-primary/90 focus-visible:ring-4 focus-visible:ring-ring/25 focus-visible:outline-none active:translate-y-0 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+            >
+              {busy ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  Signing in…
+                </>
+              ) : (
+                "Sign in"
+              )}
+            </button>
+            {captchaRequired && !captchaToken ? (
+              <p className="text-center text-xs text-foreground/60" role="status">
+                Verify you are human to sign in.
+              </p>
+            ) : null}
+          </div>
         </form>
 
         <p className="mt-7 border-t border-border pt-5 text-center text-xs leading-relaxed text-foreground/60">
