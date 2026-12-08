@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useEmployerLogo } from "@/features/profile/use-employer-logo";
-import { formatPeriodDateRange, formatShortDate } from "@swiftslip/shared/period";
+import { formatDayInPeriod, formatPeriodDateRange } from "@swiftslip/shared/period";
 import type { DtrEntry, DtrHeader, DtrTemplate } from "@swiftslip/shared/types";
 import { withRestDayRemarks } from "../lib/rest-day";
 
@@ -188,7 +188,7 @@ export function DtrPreview({
               return (
                 <tr key={d}>
                   <td className={`border border-ink px-[4px] pb-[2px] align-top ${LOG_ROW_H}`}>
-                    {formatShortDate(d, header.month, header.year)}
+                    {formatDayInPeriod(d, header.period, header.month, header.year)}
                   </td>
                   <td className={`border border-ink px-[4px] pb-[2px] align-top ${LOG_ROW_H}`}>
                     {e.time_in}

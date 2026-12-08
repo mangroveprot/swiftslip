@@ -1,4 +1,4 @@
-import { formatShortDate, isSunday, dateOfDay } from "@swiftslip/shared/period";
+import { formatDayInPeriod, isSunday, dateOfDay } from "@swiftslip/shared/period";
 import type { DtrEntry, DtrHeader, DtrTemplate } from "@swiftslip/shared/types";
 
 export function DailyEntriesTable({
@@ -68,7 +68,7 @@ export function DailyEntriesTable({
               return (
                 <tr key={day} className="border-t">
                   <td className="py-0.5 pr-2 text-xs text-muted-foreground">
-                    {formatShortDate(day, header.month, header.year)}
+                    {formatDayInPeriod(day, header.period, header.month, header.year)}
                     {sunday ? (
                       <span className="ml-1 text-[10px] uppercase tracking-wide opacity-70">
                         Sun
@@ -86,7 +86,7 @@ export function DailyEntriesTable({
                         className="inp"
                         disabled={!canEdit}
                         value={entry[field]}
-                        aria-label={`${cellLabels[field]} for ${formatShortDate(day, header.month, header.year)}`}
+                        aria-label={`${cellLabels[field]} for ${formatDayInPeriod(day, header.period, header.month, header.year)}`}
                         placeholder={field === "remarks" && restDay ? "SUNDAY" : undefined}
                         onChange={(ev) => onCellChange(day, { [field]: ev.target.value })}
                       />

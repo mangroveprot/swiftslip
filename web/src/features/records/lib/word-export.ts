@@ -8,7 +8,7 @@ import {
   signatureWithoutPaper,
   toBase64,
 } from "@/lib/signature";
-import { formatPeriodDateRange, formatShortDate } from "@swiftslip/shared/period";
+import { formatDayInPeriod, formatPeriodDateRange } from "@swiftslip/shared/period";
 import type { DtrEntry, DtrHeader, DtrTemplate } from "@swiftslip/shared/types";
 import { withRestDayRemarks } from "./rest-day";
 
@@ -216,7 +216,7 @@ export async function downloadDtrWord({
       ? days.map((d) => {
           const e = withRestDayRemarks(entryFor(d), d, header);
           return {
-            date: formatShortDate(d, header.month, header.year),
+            date: formatDayInPeriod(d, header.period, header.month, header.year),
             time_in: e.time_in ?? "",
             time_out: e.time_out ?? "",
             schedule: e.schedule ?? "",
