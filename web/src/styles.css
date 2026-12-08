@@ -4001,10 +4001,13 @@
 
 /* ---------------------------------------------------------------------------
    The sleigh (SleighRide.tsx) rides the same garland.
-   Fixed-size drawing inside the clipped band: a plain left-to-right glide, off
-   one edge and in from the other, so the loop has no visible jump. The gallop,
-   bob and rein sway are SMIL inside the drawing. Reduced motion parks it in the
-   middle of the string instead of hiding it.
+   Two sheets, one per layer: `sleigh-char.webp` is a 6×9 sheet of 150×166
+   frames (the sleigh and mascot, 51 frames) and `sleigh-deer.webp` a 4×6 sheet
+   of 452×166 frames (the three reindeer, 24 frames). Laid side by side they
+   rebuild the 602×166 scene. Both step at 24 fps — the sleigh through 51 frames
+   (2.125 s), the team through 24 (1 s) — while the box glides from off one edge
+   to off the other over 26 s. Reduced motion parks the scene in the middle of
+   the string and holds both first frames.
    --------------------------------------------------------------------------- */
 @keyframes xmas-sleigh-ride {
   from {
@@ -4015,8 +4018,249 @@
   }
 }
 
+@keyframes xmas-sleigh-char-play {
+  0% {
+    background-position: 0% 0%;
+  }
+  1.9608% {
+    background-position: 20% 0%;
+  }
+  3.9216% {
+    background-position: 40% 0%;
+  }
+  5.8824% {
+    background-position: 60% 0%;
+  }
+  7.8431% {
+    background-position: 80% 0%;
+  }
+  9.8039% {
+    background-position: 100% 0%;
+  }
+  11.7647% {
+    background-position: 0% 12.5%;
+  }
+  13.7255% {
+    background-position: 20% 12.5%;
+  }
+  15.6863% {
+    background-position: 40% 12.5%;
+  }
+  17.6471% {
+    background-position: 60% 12.5%;
+  }
+  19.6078% {
+    background-position: 80% 12.5%;
+  }
+  21.5686% {
+    background-position: 100% 12.5%;
+  }
+  23.5294% {
+    background-position: 0% 25%;
+  }
+  25.4902% {
+    background-position: 20% 25%;
+  }
+  27.451% {
+    background-position: 40% 25%;
+  }
+  29.4118% {
+    background-position: 60% 25%;
+  }
+  31.3725% {
+    background-position: 80% 25%;
+  }
+  33.3333% {
+    background-position: 100% 25%;
+  }
+  35.2941% {
+    background-position: 0% 37.5%;
+  }
+  37.2549% {
+    background-position: 20% 37.5%;
+  }
+  39.2157% {
+    background-position: 40% 37.5%;
+  }
+  41.1765% {
+    background-position: 60% 37.5%;
+  }
+  43.1373% {
+    background-position: 80% 37.5%;
+  }
+  45.098% {
+    background-position: 100% 37.5%;
+  }
+  47.0588% {
+    background-position: 0% 50%;
+  }
+  49.0196% {
+    background-position: 20% 50%;
+  }
+  50.9804% {
+    background-position: 40% 50%;
+  }
+  52.9412% {
+    background-position: 60% 50%;
+  }
+  54.902% {
+    background-position: 80% 50%;
+  }
+  56.8627% {
+    background-position: 100% 50%;
+  }
+  58.8235% {
+    background-position: 0% 62.5%;
+  }
+  60.7843% {
+    background-position: 20% 62.5%;
+  }
+  62.7451% {
+    background-position: 40% 62.5%;
+  }
+  64.7059% {
+    background-position: 60% 62.5%;
+  }
+  66.6667% {
+    background-position: 80% 62.5%;
+  }
+  68.6275% {
+    background-position: 100% 62.5%;
+  }
+  70.5882% {
+    background-position: 0% 75%;
+  }
+  72.549% {
+    background-position: 20% 75%;
+  }
+  74.5098% {
+    background-position: 40% 75%;
+  }
+  76.4706% {
+    background-position: 60% 75%;
+  }
+  78.4314% {
+    background-position: 80% 75%;
+  }
+  80.3922% {
+    background-position: 100% 75%;
+  }
+  82.3529% {
+    background-position: 0% 87.5%;
+  }
+  84.3137% {
+    background-position: 20% 87.5%;
+  }
+  86.2745% {
+    background-position: 40% 87.5%;
+  }
+  88.2353% {
+    background-position: 60% 87.5%;
+  }
+  90.1961% {
+    background-position: 80% 87.5%;
+  }
+  92.1569% {
+    background-position: 100% 87.5%;
+  }
+  94.1176% {
+    background-position: 0% 100%;
+  }
+  96.0784% {
+    background-position: 20% 100%;
+  }
+  98.0392% {
+    background-position: 40% 100%;
+  }
+}
+
+@keyframes xmas-sleigh-deer-play {
+  0% {
+    background-position: 0% 0%;
+  }
+  4.1667% {
+    background-position: 33.3333% 0%;
+  }
+  8.3333% {
+    background-position: 66.6667% 0%;
+  }
+  12.5% {
+    background-position: 100% 0%;
+  }
+  16.6667% {
+    background-position: 0% 20%;
+  }
+  20.8333% {
+    background-position: 33.3333% 20%;
+  }
+  25% {
+    background-position: 66.6667% 20%;
+  }
+  29.1667% {
+    background-position: 100% 20%;
+  }
+  33.3333% {
+    background-position: 0% 40%;
+  }
+  37.5% {
+    background-position: 33.3333% 40%;
+  }
+  41.6667% {
+    background-position: 66.6667% 40%;
+  }
+  45.8333% {
+    background-position: 100% 40%;
+  }
+  50% {
+    background-position: 0% 60%;
+  }
+  54.1667% {
+    background-position: 33.3333% 60%;
+  }
+  58.3333% {
+    background-position: 66.6667% 60%;
+  }
+  62.5% {
+    background-position: 100% 60%;
+  }
+  66.6667% {
+    background-position: 0% 80%;
+  }
+  70.8333% {
+    background-position: 33.3333% 80%;
+  }
+  75% {
+    background-position: 66.6667% 80%;
+  }
+  79.1667% {
+    background-position: 100% 80%;
+  }
+  83.3333% {
+    background-position: 0% 100%;
+  }
+  87.5% {
+    background-position: 33.3333% 100%;
+  }
+  91.6667% {
+    background-position: 66.6667% 100%;
+  }
+  95.8333% {
+    background-position: 100% 100%;
+  }
+}
+
 .xmas-sleigh {
   animation: xmas-sleigh-ride 26s linear infinite;
+}
+
+.xmas-sleigh-char {
+  background: url("/sleigh-char.webp") 0 0 / 600% 900% no-repeat;
+  animation: xmas-sleigh-char-play 2.125s step-end infinite;
+}
+
+.xmas-sleigh-deer {
+  background: url("/sleigh-deer.webp") 0 0 / 400% 600% no-repeat;
+  animation: xmas-sleigh-deer-play 1s step-end infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4025,4 +4269,91 @@
     animation: none;
     transform: translateX(-50%);
   }
+
+  .xmas-sleigh-char,
+  .xmas-sleigh-deer {
+    animation: none;
+    background-position: 0 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Snow over the app chooser (Snowfall.tsx), from the owner's snippet.
+   The layer is fixed, click-through and clipped; each .flake falls from just
+   above the viewport to just below it, drifting sideways by --dx. Under
+   reduced motion the animation stops and the flake rests at --y, so the page
+   still reads wintry without anything moving.
+   --------------------------------------------------------------------------- */
+#snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.flake {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  to {
+    transform: translate3d(var(--dx), 105vh, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flake {
+    animation: none;
+    top: var(--y);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Frost on the chooser cards (FrostFrame.tsx).
+   The frame is an SVG that fills the card, so the ice meets the border on all
+   four sides; `overflow-hidden` on the card trims it at the rounded corners.
+   Only a thin rim and a close inner light here — the frost itself is line work,
+   with no wide bloom, so it reads as ice rather than smoke.
+   --------------------------------------------------------------------------- */
+.frost-frame {
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 55%),
+    inset 0 0 5px rgb(199 219 232 / 12%);
+}
+
+/* The same line work on a dark card, with a quieter rim so it does not glare. */
+.dark .frost-frame {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 20%),
+    inset 0 0 5px rgb(198 219 234 / 7%);
+}
+
+/* Two frames are drawn per card (FrostFrame.tsx): the quiet one for light
+   cards, where the full density turned into a grey stain, and the fuller one
+   for dark cards, where the line work needs to carry the effect. */
+.frost-frame .frost-full {
+  display: none;
+}
+
+.dark .frost-frame .frost-sparse {
+  display: none;
+}
+
+.dark .frost-frame .frost-full {
+  display: inline;
+}
+
+.dark .frost-frame .frost-specks {
+  display: none;
+}
+
+.dark .frost-frame .frost-bands {
+  opacity: 0.8;
 }
