@@ -64,8 +64,8 @@
   --color-ring: var(--ring);
   /* The fill INSIDE a form field (its own token, not `background`): the page
      and the card decide the surface, the field decides the box you type in.
-     Light it is white against the cream page; dark it goes deeper than the
-     dialog so a field reads as a hole you can write in, not a raised plate. */
+     Light it is white against the cream page; dark it is the reference's
+     #2c2f33 block, raised above the near-black card. */
   --color-field: var(--field);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
@@ -186,7 +186,9 @@
   --secondary: oklch(0.3 0.004 250);
   --secondary-foreground: oklch(0.93 0.004 85);
   --muted: oklch(0.275 0.004 250);
-  --muted-foreground: oklch(0.72 0.006 85);
+  /* Slightly lifted from 0.72 so `.lbl` labels and placeholders read clearly
+     on the raised #2c2f33 field without competing with the ink. */
+  --muted-foreground: oklch(0.79 0.006 85);
   --accent: oklch(0.72 0.12 55);
   --accent-foreground: oklch(0.18 0.02 250);
   /* Active nav row: a cream highlight on the darker sidebar surface, so the
@@ -196,12 +198,13 @@
   --destructive: oklch(0.68 0.18 27);
   --destructive-foreground: oklch(0.16 0.02 27);
   --border: oklch(0.33 0.005 250);
-  --input: oklch(0.33 0.005 250);
+  /* Form-control frame: the reference's 1px #474b51 around every field, kept
+     apart from --border so card and section rules stay as quiet as before. */
+  --input: #474b51;
   --ring: oklch(0.86 0.012 85);
-  /* Field fill: deeper than --background (0.185), because in dark mode a field
-     is a recess. The 1px --input frame around it is what keeps it looking
-     editable instead of like a hole punched in the dialog. */
-  --field: oklch(0.145 0.004 250);
+  /* Field fill: the reference's raised #2c2f33 block on the dark card (light
+     than the card, the inverse of the old recessed near-black box). */
+  --field: #2c2f33;
   /* Chart green stays green: bars, by-form-type meters and the soft chips keep
      the dashboard's one saturated hue instead of following the chrome. */
   --dashboard-accent: #51cf66;
@@ -264,7 +267,7 @@
 
 @utility field {
   width: 100%;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-input);
   background: transparent;
   padding: 0.25rem 0.25rem;
   outline: none;
@@ -312,7 +315,7 @@
      picker, is the same box, so nothing in a form looks like a control from
      a different form. The filled form editors opt out below. */
   min-height: 2.75rem;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-input);
   border-radius: calc(var(--radius) - 2px);
   background: var(--field);
   padding: 0.3rem 0.75rem;
@@ -456,6 +459,63 @@
 
 .form-fill .inp:focus {
   border-color: var(--color-foreground);
+}
+
+/* ── Dark-mode fields (all forms) ────────────────────────────────────────
+   Reference: on a dark card a field is a raised #2c2f33 block with a visible
+   1px #474b51 frame, lighter labels / placeholders and light picker icons.
+   The `.dark` tokens cover `.inp` and the drawer FIELD (`border-input` +
+   `bg-field`); the rules below put the filled-form fields (`.form-fill .inp`,
+   ObField, the DTR header and itinerary cells) and the admin primitives onto
+   the same surface. Light mode is untouched. */
+.dark .form-fill .inp {
+  background: var(--field);
+}
+
+.dark .form-fill .inp:not(:focus):not([aria-invalid="true"]) {
+  border-color: var(--color-input);
+}
+
+/* Admin Input/select primitives (border-input) and the Radix trigger, but not
+   the underline search boxes that strip the frame with `border-0`. */
+.dark :where(input, textarea, select, [role="combobox"]).border-input:not(.border-0):where(
+    :not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"])
+  ) {
+  background-color: var(--field);
+}
+
+/* Filled fields drawn with `bg-muted` and no frame (ObField, DTR header,
+   itinerary inputs). Keep the red frame when a field is marked invalid. */
+.dark :where(input, textarea, select).bg-muted:where(
+    :not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"])
+  ) {
+  background-color: var(--field);
+}
+
+.dark :where(input, textarea, select).bg-muted:not([aria-invalid="true"]) {
+  border: 1px solid var(--color-input);
+}
+
+/* Labels and placeholders: lift the faint filled-form label (text-foreground/70)
+   and every placeholder to the same readable dark ink, including the login
+   fields that use a fainter opacity in light mode. */
+.dark label > span[class*="text-foreground/70"] {
+  color: oklch(0.84 0.006 85);
+}
+
+.dark :where(input, textarea)::placeholder {
+  color: var(--color-muted-foreground);
+}
+
+/* Native date / time pickers: force the calendar and clock icons light on the
+   raised dark field, in Chromium's own picker pseudo-elements. */
+.dark input[type="date"]::-webkit-calendar-picker-indicator,
+.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+.dark input[type="time"]::-webkit-calendar-picker-indicator,
+.dark input[type="month"]::-webkit-calendar-picker-indicator,
+.dark input[type="week"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: brightness(0) invert(0.9);
 }
 
 /* ── Change of Schedule sheet ───────────────────────────────────────────

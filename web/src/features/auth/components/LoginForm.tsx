@@ -15,7 +15,7 @@ import { TurnstilePlaceholder, TurnstileWidget } from "./TurnstileWidget";
 
 /** Shared input shell: flat, hairline border, roomy touch target. */
 const INPUT =
-  "w-full rounded-lg border bg-card px-3.5 py-2.5 text-[0.9375rem] text-foreground outline-none " +
+  "w-full rounded-lg border bg-field px-3.5 py-2.5 text-[0.9375rem] text-foreground outline-none " +
   "transition placeholder:text-foreground/35 disabled:cursor-not-allowed disabled:opacity-60";
 const INPUT_OK =
   "border-input hover:border-foreground/25 focus:border-ring focus:ring-1 focus:ring-ring/25";
