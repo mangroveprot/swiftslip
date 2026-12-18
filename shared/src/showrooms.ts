@@ -75,6 +75,8 @@ export type ShowroomLink = {
   action_required: string | null;
   /** The Summary row's saved Google Maps pin, or null when it has none. */
   map_url: string | null;
+  /** Cached expansion of the short `map_url`; null until resolved. */
+  map_resolved_url: string | null;
 };
 
 /**

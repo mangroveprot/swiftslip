@@ -27,7 +27,7 @@ import { GoogleMapsIcon } from "@/components/common/GoogleMapsIcon";
 import { cn } from "@/lib/utils";
 import { isHttpUrl } from "@swiftslip/shared/showroom-updates";
 
-import { firstHttpUrlInText, isGoogleMapsUrl } from "../lib/google-maps";
+import { firstHttpUrlInText, isGoogleMapsUrl } from "@/lib/google-maps";
 
 const DEFAULT_LABEL = "Google Maps";
 

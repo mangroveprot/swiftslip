@@ -492,6 +492,7 @@ export class ShowroomUpdateRepository extends RgcRepository {
         | 'status'
         | 'action_required'
         | 'map_url'
+        | 'map_resolved_url'
       >
     >
   > {
@@ -510,11 +511,13 @@ export class ShowroomUpdateRepository extends RgcRepository {
             | 'status'
             | 'action_required'
             | 'map_url'
+            | 'map_resolved_url'
           >
         >
       >`
         select update_id, showroom_name, location, status, action_required,
-               to_jsonb(showroom_updates) ->> 'map_url' as map_url
+               to_jsonb(showroom_updates) ->> 'map_url' as map_url,
+               to_jsonb(showroom_updates) ->> 'map_resolved_url' as map_resolved_url
         from showroom_updates
         where update_id = any(${ids})`;
     });

@@ -17,8 +17,10 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, History, Loader2, Undo2, X } from "lucide-react";
 
+import { GoogleMapPreview } from "@/components/common/GoogleMapPreview";
 import { ProfileHoverCard } from "@/components/common/ProfileHoverCard";
 import { useUserPhotos } from "@/features/profile/use-user-photos";
+import { isGoogleMapsUrl } from "@/lib/google-maps";
 import { useScrollLock } from "@/lib/use-scroll-lock";
 import type {
   ShowroomUpdate,
@@ -38,10 +40,8 @@ import {
   showroomUpdateBoardDate,
 } from "@swiftslip/shared/showroom-updates";
 
-import { isGoogleMapsUrl } from "../lib/google-maps";
 import { showroomUpdateEventsQueryOptions } from "../queries";
 import { ComboBox, SuggestionInput } from "./ComboBox";
-import { GoogleMapPreview } from "./GoogleMapPreview";
 import { LocationMapLink } from "./LocationMapLink";
 
 /* The field sheet, kept identical to `features/inventory/lib/drawer-styles` so

@@ -16,6 +16,7 @@ function option(overrides: Partial<ShowroomLinkOption> = {}): ShowroomLinkOption
     status: "open",
     action_required: "Operational",
     map_url: null,
+    map_resolved_url: null,
     linked_to: null,
     linked_to_id: null,
     ...overrides,

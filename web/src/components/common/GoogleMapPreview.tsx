@@ -1,5 +1,7 @@
 /**
- * The Google Maps preview that sits between Showroom name and Location.
+ * The shared Google Maps preview used by the Showroom Updates drawer and the
+ * Asset Inventory linked-showroom picker. Keeping it (and `lib/google-maps`)
+ * in one place means map behaviour and visuals change for both boards at once.
  *
  * It only mounts for a Google Maps link with a Location to fall back on; the
  * parent renders it conditionally so an absent preview leaves no empty gap.
@@ -13,8 +15,8 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { LocateFixed, Minus, Plus } from "lucide-react";
 
-import { resolveShowroomMapLink } from "@/api/showroom-updates.functions";
-import { GoogleMapsIcon } from "@/components/common/GoogleMapsIcon";
+import { resolveGoogleMapsLink } from "@/api/google-maps.functions";
+import { GoogleMapsIcon } from "./GoogleMapsIcon";
 
 import {
   googleMapsEmbedSrc,
@@ -24,7 +26,7 @@ import {
   MIN_GOOGLE_MAPS_ZOOM,
   needsGoogleMapsResolution,
   type GoogleMapsPreview,
-} from "../lib/google-maps";
+} from "@/lib/google-maps";
 
 type GoogleMapPreviewProps = {
   mapUrl: string;
@@ -52,7 +54,7 @@ export function GoogleMapPreview({
     needsGoogleMapsResolution(url);
   const resolveQuery = useQuery({
     queryKey: ["showroom-updates", "map-link", url],
-    queryFn: () => resolveShowroomMapLink({ data: { url } }),
+    queryFn: () => resolveGoogleMapsLink({ data: { url } }),
     enabled: needsResolution,
     staleTime: Infinity,
     retry: false,

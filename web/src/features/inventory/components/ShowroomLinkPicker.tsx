@@ -20,7 +20,7 @@ import {
   showroomUpdateStatusTone,
   suggestShowroomLink,
 } from "@swiftslip/shared/showrooms";
-import { GoogleMapPreview } from "@/features/showroom-updates/components/GoogleMapPreview";
+import { GoogleMapPreview } from "@/components/common/GoogleMapPreview";
 
 type ShowroomLinkPickerProps = {
   options: ShowroomLinkOption[];
@@ -196,7 +196,11 @@ export function ShowroomLinkPicker({
       ) : (
         <>
           <div className="mt-3">
-            <GoogleMapPreview mapUrl={selected.map_url ?? ""} location={selected.location ?? ""} />
+            <GoogleMapPreview
+              mapUrl={selected.map_url ?? ""}
+              resolvedMapUrl={selected.map_resolved_url}
+              location={selected.location ?? ""}
+            />
           </div>
           <div className="showroom-link__readonly">
             <div className="showroom-link__readonly-row">

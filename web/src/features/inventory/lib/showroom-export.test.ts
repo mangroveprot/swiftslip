@@ -97,6 +97,7 @@ describe("showroomSheetRows", () => {
           status: "open",
           action_required: "Operational",
           map_url: null,
+          map_resolved_url: null,
         },
       }),
     ]);

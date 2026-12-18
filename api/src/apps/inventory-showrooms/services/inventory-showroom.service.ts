@@ -222,6 +222,7 @@ class InventoryShowroomService {
           status: row.status,
           action_required: row.action_required,
           map_url: row.map_url,
+          map_resolved_url: row.map_resolved_url,
           linked_to: taken?.showroom_name ?? null,
           linked_to_id: taken?.showroom_id ?? null,
         };
