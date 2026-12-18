@@ -31,6 +31,13 @@ export const saveShowroomUpdate = async ({
 export const deleteShowroomUpdates = async ({ data }: { data: { ids: number[] } }) =>
   documentOf(await api.post<{ deleted: number }>("/showroom-updates/bulk-delete", data));
 
+/**
+ * Expand a short Google Maps share link to its final place URL so the preview
+ * can read the coordinates; the API only fetches Google Maps hosts.
+ */
+export const resolveShowroomMapLink = async ({ data }: { data: { url: string } }) =>
+  documentOf(await api.post<{ url: string }>("/showroom-updates/resolve-map-link", data));
+
 /** Newest first; the drawer's history section. */
 export const getShowroomUpdateEvents = async ({ updateId }: { updateId: number }) => {
   const events = documentsOf(

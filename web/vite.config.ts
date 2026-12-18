@@ -33,7 +33,7 @@ const securityHeaders = (apiOrigin: string) => ({
     "frame-ancestors 'none'",
     "object-src 'none'",
     "script-src 'self' https://challenges.cloudflare.com",
-    "frame-src https://challenges.cloudflare.com",
+    "frame-src https://challenges.cloudflare.com https://www.google.com https://maps.google.com https://google.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: blob: https://*.supabase.co https://ticketing.regasco.ph:2424",
     "font-src 'self' data: https://fonts.gstatic.com",

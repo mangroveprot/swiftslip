@@ -67,12 +67,12 @@ export function ObItineraryTable({
   const departureRow = obDepartureRowIndex(rows);
   const returnRow = obReturnRowIndex(rows);
 
-  // A fresh form opens with one empty stop, like the paper sheet. Removing the
-  // last one is allowed â€” this only seeds the initial state, once.
-  const seeded = useRef(false);
+  // An editable form always shows at least one stop row, like the paper sheet.
+  // Saved forms can have an empty itinerary (no rows in the database), so seed
+  // a blank one whenever the list is empty instead of making the employee click
+  // Add stop before they can type anything. Read-only views keep the empty state.
+  const displayRows = canEdit && rows.length === 0 ? [{ idx: 0, ...EMPTY_ROW }] : rows;
   useEffect(() => {
-    if (seeded.current) return;
-    seeded.current = true;
     if (canEdit && rows.length === 0) setRows([{ idx: 0, ...EMPTY_ROW }]);
   }, [canEdit, rows.length, setRows]);
 
@@ -81,16 +81,16 @@ export function ObItineraryTable({
   }
 
   function update(idx: number, patch: Partial<ObEntry>) {
-    setRows(rows.map((r) => (r.idx === idx ? { ...r, ...patch } : r)));
+    setRows(displayRows.map((r) => (r.idx === idx ? { ...r, ...patch } : r)));
   }
 
   function addRow() {
-    setRows([...rows, { idx: rows.length, ...EMPTY_ROW }]);
+    setRows([...displayRows, { idx: displayRows.length, ...EMPTY_ROW }]);
   }
 
   function removeRow(idx: number) {
     setConfirming(null);
-    setRows(reindex(rows.filter((r) => r.idx !== idx)));
+    setRows(reindex(displayRows.filter((r) => r.idx !== idx)));
   }
 
   return (
@@ -104,8 +104,8 @@ export function ObItineraryTable({
         ) : null
       }
     >
-      <div className={rows.length > 1 ? "space-y-6" : ""}>
-        {rows.length === 0 ? (
+      <div className={displayRows.length > 1 ? "space-y-6" : ""}>
+        {displayRows.length === 0 ? (
           <div>
             <div
               className={cn(
@@ -119,8 +119,8 @@ export function ObItineraryTable({
             <ObHint text={hints?.["entries"]} />
           </div>
         ) : (
-          rows.map((row, i) => {
-            const showHeader = rows.length > 1;
+          displayRows.map((row, i) => {
+            const showHeader = displayRows.length > 1;
             const bad = (column: keyof ObEntry) =>
               invalid?.has(`entry:${row.idx}:${column}`) ?? false;
             const hintFor = (column: keyof ObEntry) => hints?.[`entry:${row.idx}:${column}`];

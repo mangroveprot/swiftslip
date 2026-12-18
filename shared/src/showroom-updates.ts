@@ -144,6 +144,20 @@ export type ShowroomUpdateSaveRequest = z.infer<typeof showroomUpdateSaveInput>;
 export const showroomUpdateCreateInput = showroomUpdateSaveInput;
 export type ShowroomUpdateCreateRequest = ShowroomUpdateSaveRequest;
 
+/**
+ * Expand a short Google Maps share link server-side so the preview can use
+ * the coordinates in its redirect target. Only web links pass the shape check;
+ * the API additionally requires the link to be Google Maps before fetching.
+ */
+export const mapLinkResolveInput = z.object({
+  url: z
+    .string()
+    .trim()
+    .max(2048)
+    .refine((value) => isHttpUrl(value), "Use a full link starting with https://."),
+});
+export type MapLinkResolveRequest = z.infer<typeof mapLinkResolveInput>;
+
 export const showroomUpdateIdParam = z.object({ id: z.coerce.number().int().positive() });
 
 /** Bulk delete: the row ids ticked on the board (their history cascades). */

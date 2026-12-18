@@ -32,3 +32,20 @@ export function GoogleMapsIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/**
+ * The single-colour red pin used when a saved link is Google Maps and in the
+ * map preview. Kept separate from the four-colour Google mark so the field and
+ * preview can show the quiet red pin the design calls for.
+ */
+export function RedMapPin({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <path
+        fill="#ea4335"
+        d="M12 2.25c-3.87 0-7 3.13-7 7 0 5.1 6.3 11.72 6.57 11.98a.6.6 0 0 0 .86 0C12.7 20.97 19 14.35 19 9.25c0-3.87-3.13-7-7-7Z"
+      />
+      <circle cx="12" cy="9.25" r="2.5" fill="#fff" />
+    </svg>
+  );
+}

@@ -38,8 +38,10 @@ import {
   showroomUpdateBoardDate,
 } from "@swiftslip/shared/showroom-updates";
 
+import { isGoogleMapsUrl } from "../lib/google-maps";
 import { showroomUpdateEventsQueryOptions } from "../queries";
 import { ComboBox, SuggestionInput } from "./ComboBox";
+import { GoogleMapPreview } from "./GoogleMapPreview";
 import { LocationMapLink } from "./LocationMapLink";
 
 /* The field sheet, kept identical to `features/inventory/lib/drawer-styles` so
@@ -454,6 +456,8 @@ function DrawerBody({
                 />
               </div>
 
+              <GoogleMapPreview mapUrl={draft.mapUrl} location={draft.location} />
+
               <div>
                 <label htmlFor="sru-location" className={LABEL}>
                   Location
@@ -463,11 +467,16 @@ function DrawerBody({
                   value={draft.location}
                   onValueChange={(location) => upd({ location })}
                   inputClassName={FIELD}
-                  placeholder="e.g. Brgy. Poblacion, Roxas, ZDN"
+                  placeholder="Add location or paste a Google Maps link"
                   mapUrl={draft.mapUrl}
                   mapLabel={draft.mapLabel}
                   onMapChange={(mapUrl, mapLabel) => upd({ mapUrl, mapLabel })}
                 />
+                {draft.mapUrl.trim() !== "" && !isGoogleMapsUrl(draft.mapUrl) ? (
+                  <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">
+                    This link is not from Google Maps, so there is no map preview.
+                  </p>
+                ) : null}
               </div>
             </div>
           </section>

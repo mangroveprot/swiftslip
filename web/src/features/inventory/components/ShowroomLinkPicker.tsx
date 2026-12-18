@@ -20,6 +20,7 @@ import {
   showroomUpdateStatusTone,
   suggestShowroomLink,
 } from "@swiftslip/shared/showrooms";
+import { GoogleMapPreview } from "@/features/showroom-updates/components/GoogleMapPreview";
 
 type ShowroomLinkPickerProps = {
   options: ShowroomLinkOption[];
@@ -193,35 +194,40 @@ export function ShowroomLinkPicker({
           ) : null}
         </div>
       ) : (
-        <div className="showroom-link__readonly">
-          <div className="showroom-link__readonly-row">
-            <span className="showroom-link__readonly-label">Location</span>
-            <span className="showroom-link__readonly-value showroom-link__readonly-value--wrap">
-              {selected.location?.trim() ? selected.location : "Not recorded"}
-            </span>
+        <>
+          <div className="mt-3">
+            <GoogleMapPreview mapUrl={selected.map_url ?? ""} location={selected.location ?? ""} />
           </div>
-          <div className="showroom-link__readonly-row">
-            <span className="showroom-link__readonly-label">Status</span>
-            <span className="showroom-link__readonly-value">
-              {statusTone !== "none" && (
-                <span className={`showroom-dot showroom-dot--${statusTone}`} />
-              )}
-              {showroomLinkStatusLabel(selected)}
-            </span>
+          <div className="showroom-link__readonly">
+            <div className="showroom-link__readonly-row">
+              <span className="showroom-link__readonly-label">Location</span>
+              <span className="showroom-link__readonly-value showroom-link__readonly-value--wrap">
+                {selected.location?.trim() ? selected.location : "Not recorded"}
+              </span>
+            </div>
+            <div className="showroom-link__readonly-row">
+              <span className="showroom-link__readonly-label">Status</span>
+              <span className="showroom-link__readonly-value">
+                {statusTone !== "none" && (
+                  <span className={`showroom-dot showroom-dot--${statusTone}`} />
+                )}
+                {showroomLinkStatusLabel(selected)}
+              </span>
+            </div>
+            <div className="showroom-link__readonly-row">
+              <span className="showroom-link__readonly-label">Action required</span>
+              <span className="showroom-link__readonly-value">
+                {showroomLinkActionLabel(selected)}
+              </span>
+            </div>
+            <p className="showroom-link__footnote">
+              From SwiftSlip. To change these, edit them there.{" "}
+              <button type="button" className="showroom-link__unlink" onClick={() => pick(null)}>
+                Unlink
+              </button>
+            </p>
           </div>
-          <div className="showroom-link__readonly-row">
-            <span className="showroom-link__readonly-label">Action required</span>
-            <span className="showroom-link__readonly-value">
-              {showroomLinkActionLabel(selected)}
-            </span>
-          </div>
-          <p className="showroom-link__footnote">
-            From SwiftSlip. To change these, edit them there.{" "}
-            <button type="button" className="showroom-link__unlink" onClick={() => pick(null)}>
-              Unlink
-            </button>
-          </p>
-        </div>
+        </>
       )}
     </div>
   );

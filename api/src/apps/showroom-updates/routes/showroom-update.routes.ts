@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { validate } from '../../../common/shared';
 import {
   deleteShowroomUpdatesInput,
+  mapLinkResolveInput,
   showroomUpdateCreateInput,
   showroomUpdateIdParam,
   showroomUpdateSaveInput,
@@ -15,6 +16,13 @@ const router = Router();
 router.use(authenticate, requireApp('showroom-updates'));
 
 router.get('/', ShowroomUpdateController.list);
+
+// Expand a short Google Maps share link for the drawer's map preview.
+router.post(
+  '/resolve-map-link',
+  validate(mapLinkResolveInput),
+  ShowroomUpdateController.resolveMapLink,
+);
 
 // Add a showroom at the bottom of the sheet.
 router.post(

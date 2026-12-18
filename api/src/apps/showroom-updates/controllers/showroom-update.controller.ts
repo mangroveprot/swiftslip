@@ -33,6 +33,21 @@ class ShowroomUpdateController {
     }
   }
 
+  static async resolveMapLink(req: Request, res: Response): Promise<void> {
+    try {
+      const response = await ShowroomUpdateService.resolveMapLink(
+        (req.body as { url: string }).url,
+      );
+      if (response.success) {
+        ApiResponse.success(res, response);
+      } else {
+        throw response;
+      }
+    } catch (error) {
+      ApiResponse.error(res, error as ErrorResponseType);
+    }
+  }
+
   static async create(req: Request, res: Response): Promise<void> {
     try {
       const response = await ShowroomUpdateService.create(

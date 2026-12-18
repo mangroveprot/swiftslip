@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Plus, Trash2 } from "lucide-react";
 
 import type { OtEntry } from "@swiftslip/shared/types";
@@ -27,11 +28,20 @@ export function OtEntriesTable({
   canEdit: boolean;
   busy: boolean;
 }) {
+  // An editable form always shows at least one OT row, like the paper sheet.
+  // Saved forms can have an empty list (no rows in the database), so seed a
+  // blank one whenever the list is empty instead of making the employee click
+  // Add date before they can type anything. Read-only views keep the empty state.
+  const displayEntries = canEdit && entries.length === 0 ? [{ idx: 0, ...EMPTY_ENTRY }] : entries;
+  useEffect(() => {
+    if (canEdit && entries.length === 0) setEntries([{ idx: 0, ...EMPTY_ENTRY }]);
+  }, [canEdit, entries.length, setEntries]);
+
   const reindex = (next: Omit<OtEntry, "idx">[]): OtEntry[] =>
     next.map((e, idx) => ({ idx, ...e }));
 
   const update = (idx: number, patch: Partial<OtEntry>) =>
-    setEntries(entries.map((e) => (e.idx === idx ? { ...e, ...patch } : e)));
+    setEntries(displayEntries.map((e) => (e.idx === idx ? { ...e, ...patch } : e)));
 
   return (
     <section className="flex shrink-0 flex-col">
@@ -42,7 +52,9 @@ export function OtEntriesTable({
             type="button"
             className="btn btn-outline"
             disabled={busy}
-            onClick={() => setEntries([...entries, { idx: entries.length, ...EMPTY_ENTRY }])}
+            onClick={() =>
+              setEntries([...displayEntries, { idx: displayEntries.length, ...EMPTY_ENTRY }])
+            }
           >
             <Plus className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">Add date</span>
@@ -50,13 +62,13 @@ export function OtEntriesTable({
         ) : null}
       </div>
 
-      <div className={entries.length > 1 ? "mt-4 min-h-0 space-y-6" : "mt-4 min-h-0"}>
-        {entries.length === 0 ? (
+      <div className={displayEntries.length > 1 ? "mt-4 min-h-0 space-y-6" : "mt-4 min-h-0"}>
+        {displayEntries.length === 0 ? (
           <div className="rounded-lg border border-dashed bg-background/50 px-4 py-8 text-center text-sm text-muted-foreground">
             No dates yet. Click “Add date” to add the first OT line.
           </div>
         ) : (
-          entries.map((entry, i) => (
+          displayEntries.map((entry, i) => (
             <div
               key={entry.idx}
               className={
@@ -79,7 +91,9 @@ export function OtEntriesTable({
                     disabled={busy}
                     aria-label={`Remove OT line ${i + 1}`}
                     title="Remove line"
-                    onClick={() => setEntries(reindex(entries.filter((e) => e.idx !== entry.idx)))}
+                    onClick={() =>
+                      setEntries(reindex(displayEntries.filter((e) => e.idx !== entry.idx)))
+                    }
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                   </button>

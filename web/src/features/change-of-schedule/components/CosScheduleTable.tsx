@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Plus, Trash2 } from "lucide-react";
 
 import type { CosSchedule } from "@swiftslip/shared/types";
@@ -28,20 +29,30 @@ export function CosScheduleTable({
   canEdit: boolean;
   busy: boolean;
 }) {
+  // An editable form always shows at least one schedule row, like the paper
+  // sheet. Saved forms can have an empty schedule (no rows in the database), so
+  // seed a blank one whenever the list is empty instead of making the employee
+  // click Add date before they can type anything. Read-only views keep the
+  // empty state.
+  const displayRows = canEdit && rows.length === 0 ? [{ idx: 0, ...EMPTY_ROW }] : rows;
+  useEffect(() => {
+    if (canEdit && rows.length === 0) setRows([{ idx: 0, ...EMPTY_ROW }]);
+  }, [canEdit, rows.length, setRows]);
+
   function reindex(next: Omit<CosSchedule, "idx">[]): CosSchedule[] {
     return next.map((r, idx) => ({ idx, ...r }));
   }
 
   function update(idx: number, patch: Partial<CosSchedule>) {
-    setRows(rows.map((r) => (r.idx === idx ? { ...r, ...patch } : r)));
+    setRows(displayRows.map((r) => (r.idx === idx ? { ...r, ...patch } : r)));
   }
 
   function addRow() {
-    setRows([...rows, { idx: rows.length, ...EMPTY_ROW }]);
+    setRows([...displayRows, { idx: displayRows.length, ...EMPTY_ROW }]);
   }
 
   function removeRow(idx: number) {
-    setRows(reindex(rows.filter((r) => r.idx !== idx)));
+    setRows(reindex(displayRows.filter((r) => r.idx !== idx)));
   }
 
   return (
@@ -56,13 +67,13 @@ export function CosScheduleTable({
         ) : null}
       </div>
 
-      <div className={rows.length > 1 ? "mt-4 min-h-0 space-y-6" : "mt-4 min-h-0"}>
-        {rows.length === 0 ? (
+      <div className={displayRows.length > 1 ? "mt-4 min-h-0 space-y-6" : "mt-4 min-h-0"}>
+        {displayRows.length === 0 ? (
           <div className="rounded-lg border border-dashed bg-background/50 px-4 py-8 text-center text-sm text-muted-foreground">
             No dates yet. Click “Add date” to add the first schedule line.
           </div>
         ) : (
-          rows.map((row, i) => (
+          displayRows.map((row, i) => (
             <div
               key={row.idx}
               className={

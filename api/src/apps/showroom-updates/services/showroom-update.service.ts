@@ -4,6 +4,7 @@ import type {
   ShowroomUpdateEvent,
   ShowroomUpdateSaveRequest,
 } from '@swiftslip/shared/showroom-updates';
+import { isHttpUrl } from '@swiftslip/shared/showroom-updates';
 import {
   showroomUpdateRemarksMeta,
   showroomUpdateResponsibleMeta,
@@ -18,6 +19,104 @@ import { ShowroomUpdateRepository } from '../repositories';
 
 /** What a cleared cell reads as in the audit line. */
 const EMPTY = '—';
+
+const MAP_LINK_TIMEOUT_MS = 6000;
+const MAP_LINK_MAX_REDIRECTS = 5;
+const BROWSER_USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+
+/** Only Google hosts are fetched, so an arbitrary URL cannot be probed. */
+function isGoogleMapsHost(hostname: string, pathname: string): boolean {
+  const host = hostname.toLowerCase();
+  if (host === 'maps.app.goo.gl') return true;
+  if (host === 'goo.gl') return pathname.startsWith('/maps');
+  if (host === 'maps.google.com' || host.startsWith('maps.google.')) {
+    return true;
+  }
+  if (host === 'google.com' || host.endsWith('.google.com')) {
+    return pathname === '/maps' || pathname.startsWith('/maps/');
+  }
+  return (
+    /^(www\.)?google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(host) &&
+    (pathname === '/maps' || pathname.startsWith('/maps/'))
+  );
+}
+
+function isGoogleMapsUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!isHttpUrl(trimmed)) return false;
+  try {
+    const url = new URL(trimmed);
+    return isGoogleMapsHost(url.hostname, url.pathname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Follow a Google Maps short share link to its final place URL, where the
+ * coordinates live. Redirects may only stay on Google Maps hosts.
+ */
+async function resolveGoogleMapsUrl(input: string): Promise<string> {
+  const start = input.trim();
+  if (!isGoogleMapsUrl(start)) {
+    throw new ErrorResponse(
+      'BAD_REQUEST',
+      'Use a Google Maps link to load a map preview.',
+    );
+  }
+
+  let current = start;
+  for (let hop = 0; hop <= MAP_LINK_MAX_REDIRECTS; hop++) {
+    let response: Response;
+    try {
+      response = await fetch(current, {
+        method: 'GET',
+        redirect: 'manual',
+        headers: {
+          'user-agent': BROWSER_USER_AGENT,
+          accept: 'text/html,application/xhtml+xml',
+        },
+        signal: AbortSignal.timeout(MAP_LINK_TIMEOUT_MS),
+      });
+    } catch (error) {
+      throw new ErrorResponse(
+        'SERVICE_UNAVAILABLE',
+        'Could not reach Google Maps to expand that link right now.',
+        [],
+        error instanceof Error ? error : undefined,
+      );
+    }
+
+    const location = response.headers.get('location');
+    await response.body?.cancel().catch(() => undefined);
+    if (response.status < 300 || response.status >= 400 || !location) {
+      return current;
+    }
+
+    let next: string;
+    try {
+      next = new URL(location, current).toString();
+    } catch {
+      throw new ErrorResponse(
+        'BAD_REQUEST',
+        'Google Maps returned an invalid redirect for that link.',
+      );
+    }
+    if (!isGoogleMapsUrl(next)) {
+      throw new ErrorResponse(
+        'BAD_REQUEST',
+        'That link does not resolve to a Google Maps place.',
+      );
+    }
+    current = next;
+  }
+
+  throw new ErrorResponse(
+    'BAD_REQUEST',
+    'That Google Maps link redirected too many times.',
+  );
+}
 
 function asText(value: string | null): string {
   return value?.trim() ? value : EMPTY;
@@ -141,6 +240,25 @@ class ShowroomUpdateService {
     try {
       const documents = await this.repository.findEvents(updateId);
       return { success: true, documents };
+    } catch (error) {
+      return {
+        success: false,
+        error:
+          error instanceof ErrorResponse
+            ? error
+            : new ErrorResponse(
+                'INTERNAL_SERVER_ERROR',
+                (error as Error).message,
+              ),
+      };
+    }
+  }
+
+  /** Expand a short Google Maps share link for the drawer's map preview. */
+  async resolveMapLink(url: string): Promise<ServiceResponse<{ url: string }>> {
+    try {
+      const resolved = await resolveGoogleMapsUrl(url);
+      return { success: true, document: { url: resolved } };
     } catch (error) {
       return {
         success: false,

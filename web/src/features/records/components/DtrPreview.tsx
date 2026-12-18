@@ -23,10 +23,15 @@ const SHEET_FONT = 'Calibri, Carlito, "Segoe UI", Arial, sans-serif';
  */
 const GAP = "mb-[0.18in]";
 const CELL_H = "h-[0.3in]";
-const LOG_ROW_H = "h-[0.29in]";
+/* The log rows and the signature block are slightly tighter than the original
+   measurements so a 16-day cut-off (e.g. 11/23 – 12/08) still prints on ONE A4
+   page together with the "Approved via Viber" line: at the old spacing the
+   sheet came to 1045px against ~1047px of printable height and the certifier
+   label spilled onto a second page. Keep roughly 60px of headroom. */
+const LOG_ROW_H = "h-[0.265in]";
 const LOG_HEAD_H = "h-[0.34in]";
-const SIGN_MARGIN = "mt-[0.45in]";
-const CERT_MARGIN = "mt-[0.3in] mb-[0.35in]";
+const SIGN_MARGIN = "mt-[0.34in]";
+const CERT_MARGIN = "mt-[0.24in] mb-[0.3in]";
 /** Header table: label, narrow value, narrow value, wide filler. */
 const COLS_HEADER = ["12%", "11.2%", "5.7%", "71.1%"];
 /** Log table: DATE is wider because it holds a full "MM/DD/YY" date. */
@@ -235,7 +240,7 @@ export function DtrPreview({
             </p>
           ) : null}
           <p className="text-center font-medium">{header.certified_by}</p>
-          <div className="mt-[0.2in] border-ink border-b" style={{ borderBottomWidth: RULE_W }} />
+          <div className="mt-[0.16in] border-ink border-b" style={{ borderBottomWidth: RULE_W }} />
           <p className="pt-[3px]">{template.certifier_signature_label}</p>
         </div>
       </div>

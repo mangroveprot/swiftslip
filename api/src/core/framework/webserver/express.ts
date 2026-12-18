@@ -49,7 +49,14 @@ const webHelmet = helmet({
       // Turnstile: the api.js script and the challenge iframe both live on
       // challenges.cloudflare.com (see its CSP reference).
       'script-src': ["'self'", 'https://challenges.cloudflare.com'],
-      'frame-src': ['https://challenges.cloudflare.com'],
+      // Turnstile challenge, and the Google Maps iframe used by the showroom
+      // location preview.
+      'frame-src': [
+        'https://challenges.cloudflare.com',
+        'https://www.google.com',
+        'https://maps.google.com',
+        'https://google.com',
+      ],
       'style-src': [
         "'self'",
         "'unsafe-inline'",
