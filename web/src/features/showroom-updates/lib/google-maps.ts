@@ -16,8 +16,6 @@ export const MAX_GOOGLE_MAPS_ZOOM = 20;
 export type GoogleMapsPreview = {
   /** What the embed searches for: coordinates when known, else the place text. */
   query: string;
-  /** True when Google itself will draw the pin for the coordinates. */
-  hasNativeMarker: boolean;
   defaultZoom: number;
 };
 
@@ -158,7 +156,6 @@ export function googleMapsPreview(mapUrl: string, location: string): GoogleMapsP
   if (parsed == null) return null;
   return {
     query: parsed.coords ?? parsed.place ?? place,
-    hasNativeMarker: parsed.coords != null,
     defaultZoom: parsed.zoom ?? DEFAULT_GOOGLE_MAPS_ZOOM,
   };
 }

@@ -43,7 +43,6 @@ describe("googleMapsPreview", () => {
       ),
     ).toEqual({
       query: "8.5581,123.6422",
-      hasNativeMarker: true,
       defaultZoom: 17,
     });
   });
@@ -54,10 +53,9 @@ describe("googleMapsPreview", () => {
         "https://www.google.com/maps/place/Calamba/data=!4m2!3d8.5581!4d123.6422",
         LOCATION,
       ),
-    ).toMatchObject({ query: "8.5581,123.6422", hasNativeMarker: true });
+    ).toMatchObject({ query: "8.5581,123.6422" });
     expect(googleMapsPreview("https://maps.google.com/?q=8.5581,123.6422&z=12", LOCATION)).toEqual({
       query: "8.5581,123.6422",
-      hasNativeMarker: true,
       defaultZoom: 12,
     });
   });
@@ -65,7 +63,6 @@ describe("googleMapsPreview", () => {
   it("falls back to the typed location for a short share link", () => {
     expect(googleMapsPreview("https://maps.app.goo.gl/abc123", LOCATION)).toEqual({
       query: LOCATION,
-      hasNativeMarker: false,
       defaultZoom: DEFAULT_GOOGLE_MAPS_ZOOM,
     });
   });
@@ -78,7 +75,6 @@ describe("googleMapsPreview", () => {
       ),
     ).toEqual({
       query: "8.2430188,122.9991586",
-      hasNativeMarker: true,
       defaultZoom: DEFAULT_GOOGLE_MAPS_ZOOM,
     });
   });
@@ -88,7 +84,6 @@ describe("googleMapsPreview", () => {
       googleMapsPreview("https://www.google.com/maps/search/Mun.+of+Calamba", LOCATION),
     ).toEqual({
       query: "Mun. of Calamba",
-      hasNativeMarker: false,
       defaultZoom: DEFAULT_GOOGLE_MAPS_ZOOM,
     });
   });

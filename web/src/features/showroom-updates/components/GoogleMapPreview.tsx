@@ -14,7 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { LocateFixed, Minus, Plus } from "lucide-react";
 
 import { resolveShowroomMapLink } from "@/api/showroom-updates.functions";
-import { GoogleMapsIcon, RedMapPin } from "@/components/common/GoogleMapsIcon";
+import { GoogleMapsIcon } from "@/components/common/GoogleMapsIcon";
 
 import {
   googleMapsEmbedSrc,
@@ -69,11 +69,13 @@ const CONTROL_BUTTON =
 
 /** Muted blocks shaped like the real map, pin and two control groups. */
 function MapSkeletonShapes() {
+  // `foreground/20`, not /10: in dark mode `bg-muted` sits only a hair above the
+  // card, so the lighter shapes disappeared into the map box.
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 animate-pulse">
-      <span className="absolute top-2 right-2 h-8 w-28 rounded-full bg-foreground/10" />
-      <span className="absolute top-1/2 left-1/2 h-10 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/10" />
-      <span className="absolute right-2 bottom-4 h-24 w-12 rounded-full bg-foreground/10" />
+      <span className="absolute top-2 right-2 h-8 w-28 rounded-full bg-foreground/20" />
+      <span className="absolute top-1/2 left-1/2 h-10 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/20" />
+      <span className="absolute right-2 bottom-4 h-24 w-12 rounded-full bg-foreground/20" />
     </div>
   );
 }
@@ -132,12 +134,11 @@ function MapPreviewBody({
         className="absolute inset-0 h-full w-full border-0"
       />
 
+      {/* Google draws the marker inside the iframe for coordinate queries, so it
+          pans with the map. Do not overlay a centred pin: it stays fixed to the
+          drawer while the map moves underneath it. */}
       {loaded ? (
         <>
-          {!preview.hasNativeMarker ? (
-            <RedMapPin className="pointer-events-none absolute top-1/2 left-1/2 z-[1] size-9 -translate-x-1/2 -translate-y-full drop-shadow-[0_2px_3px_rgba(0,0,0,0.28)]" />
-          ) : null}
-
           <a
             href={mapUrl}
             target="_blank"
