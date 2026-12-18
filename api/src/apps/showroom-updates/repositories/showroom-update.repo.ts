@@ -299,6 +299,7 @@ const COLUMNS = `
   vehicle,
   map_url,
   map_label,
+  map_resolved_url,
   updated_by,
   updated_at::text as updated_at
 `;
@@ -369,6 +370,7 @@ export class ShowroomUpdateRepository extends RgcRepository {
             vehicle text,
             map_url text,
             map_label text,
+            map_resolved_url text,
             updated_by text,
             created_at timestamp without time zone not null
               default (now() at time zone 'utc'),
@@ -396,7 +398,8 @@ export class ShowroomUpdateRepository extends RgcRepository {
         await sql`
           alter table showroom_updates
             add column if not exists map_url text,
-            add column if not exists map_label text`;
+            add column if not exists map_label text,
+            add column if not exists map_resolved_url text`;
 
         // One audit row per save. The FK cascades, so a removed showroom cannot
         // leave history behind.
@@ -526,6 +529,7 @@ export class ShowroomUpdateRepository extends RgcRepository {
     input: ShowroomUpdateSaveRequest,
     actor: SessionUser,
     changes: ShowroomUpdateChange[],
+    resolvedMapUrl: string | null,
   ): Promise<ShowroomUpdate> {
     return this.run(async (sql) => {
       await this.ensureReady();
@@ -543,6 +547,7 @@ export class ShowroomUpdateRepository extends RgcRepository {
             vehicle = ${input.vehicle},
             map_url = ${input.mapUrl},
             map_label = ${input.mapLabel},
+            map_resolved_url = ${resolvedMapUrl},
             updated_by = ${actor.label},
             updated_at = ${utcNow()}
           where update_id = ${updateId}
@@ -572,6 +577,7 @@ export class ShowroomUpdateRepository extends RgcRepository {
     input: ShowroomUpdateSaveRequest,
     actor: SessionUser,
     changes: ShowroomUpdateChange[],
+    resolvedMapUrl: string | null,
   ): Promise<ShowroomUpdate> {
     return this.run(async (sql) => {
       await this.ensureReady();
@@ -583,13 +589,13 @@ export class ShowroomUpdateRepository extends RgcRepository {
           insert into showroom_updates
             (sr_no, showroom_name, location, status, requirements,
              action_required, responsible_person, remarks, open_date, vehicle,
-             map_url, map_label, updated_by, updated_at)
+             map_url, map_label, map_resolved_url, updated_by, updated_at)
           values
             (${nextNo}, ${input.showroomName}, ${input.location}, ${input.status},
              ${input.requirements}, ${input.actionRequired},
              ${input.responsiblePerson}, ${input.remarks}, ${input.openDate},
              ${input.vehicle}, ${input.mapUrl}, ${input.mapLabel},
-             ${actor.label}, ${utcNow()})
+             ${resolvedMapUrl}, ${actor.label}, ${utcNow()})
           returning ${tx.unsafe(COLUMNS)}`;
         const created = rows[0];
         if (!created) {
@@ -605,6 +611,27 @@ export class ShowroomUpdateRepository extends RgcRepository {
         return created;
       });
     }).catch(rethrowUniqueShowroom);
+  }
+
+  /**
+   * Cache the expanded target of a short link. No `updated_at` or audit line:
+   * this is derived data, not an edit the owner made. The map_url guard keeps
+   * a slow resolution from overwriting the cache of a row that was edited
+   * while the fetch was in flight.
+   */
+  updateResolvedMapUrl(
+    updateId: number,
+    mapUrl: string,
+    resolvedMapUrl: string,
+  ): Promise<void> {
+    return this.run(async (sql) => {
+      await this.ensureReady();
+      await sql`
+        update showroom_updates
+        set map_resolved_url = ${resolvedMapUrl}
+        where update_id = ${updateId}
+          and map_url = ${mapUrl}`;
+    });
   }
 
   /**

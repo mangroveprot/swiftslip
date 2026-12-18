@@ -29,15 +29,27 @@ import {
 type GoogleMapPreviewProps = {
   mapUrl: string;
   location: string;
+  /** Cached expansion of `mapUrl` from the saved row, when available. */
+  resolvedMapUrl?: string | null;
 };
 
-export function GoogleMapPreview({ mapUrl, location }: GoogleMapPreviewProps) {
+export function GoogleMapPreview({
+  mapUrl,
+  location,
+  resolvedMapUrl = null,
+}: GoogleMapPreviewProps) {
   const url = mapUrl.trim();
   const place = location.trim();
-  const needsResolution = place !== "" && isGoogleMapsUrl(url) && needsGoogleMapsResolution(url);
-  // Short share links hide the coordinates behind a redirect; ask the API to
-  // expand them before embedding, otherwise Google geocodes the typed address
-  // and can land in the wrong spot.
+  const cached = resolvedMapUrl?.trim() ?? "";
+  const cachedResolvedUrl = cached !== "" && isGoogleMapsUrl(cached) ? cached : null;
+  // Short share links hide the coordinates behind a redirect; use the saved
+  // expansion when present, otherwise ask the API to expand the link. Without
+  // this, Google geocodes the typed address and can land in the wrong spot.
+  const needsResolution =
+    cachedResolvedUrl == null &&
+    place !== "" &&
+    isGoogleMapsUrl(url) &&
+    needsGoogleMapsResolution(url);
   const resolveQuery = useQuery({
     queryKey: ["showroom-updates", "map-link", url],
     queryFn: () => resolveShowroomMapLink({ data: { url } }),
@@ -46,8 +58,8 @@ export function GoogleMapPreview({ mapUrl, location }: GoogleMapPreviewProps) {
     retry: false,
   });
   const preview = useMemo(
-    () => googleMapsPreview(resolveQuery.data?.url ?? url, place),
-    [resolveQuery.data?.url, url, place],
+    () => googleMapsPreview(cachedResolvedUrl ?? resolveQuery.data?.url ?? url, place),
+    [cachedResolvedUrl, resolveQuery.data?.url, url, place],
   );
   if (place === "") return null;
   if (needsResolution && resolveQuery.isPending) {

@@ -456,7 +456,15 @@ function DrawerBody({
                 />
               </div>
 
-              <GoogleMapPreview mapUrl={draft.mapUrl} location={draft.location} />
+              <GoogleMapPreview
+                mapUrl={draft.mapUrl}
+                resolvedMapUrl={
+                  row && draft.mapUrl.trim() === (row.map_url ?? "").trim()
+                    ? row.map_resolved_url
+                    : null
+                }
+                location={draft.location}
+              />
 
               <div>
                 <label htmlFor="sru-location" className={LABEL}>

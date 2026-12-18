@@ -53,9 +53,59 @@ function isGoogleMapsUrl(value: string): boolean {
   }
 }
 
+/** A share link whose target is only known after following a redirect. */
+function isShortGoogleMapsLink(value: string | null): value is string {
+  if (!value) return false;
+  try {
+    const url = new URL(value.trim());
+    const host = url.hostname.toLowerCase();
+    return (
+      host === 'maps.app.goo.gl' ||
+      (host === 'goo.gl' && url.pathname.startsWith('/maps'))
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** True once a resolved Maps URL contains a pin (`@lat,lng`, `!3d!4d`, q=...). */
+function hasGoogleMapsCoordinates(value: string): boolean {
+  return (
+    /@-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?/.test(value) ||
+    /!3d-?\d+(?:\.\d+)?!4d-?\d+(?:\.\d+)?/i.test(value) ||
+    /[?&](?:q|query|ll|center|destination|daddr)=-?\d+(?:\.\d+)?(?:,|%2C|\+| )-?\d+(?:\.\d+)?/i.test(
+      value,
+    )
+  );
+}
+
 /**
- * Follow a Google Maps short share link to its final place URL, where the
+ * Google sometimes sends datacenter clients through a consent interstitial
+ * (`consent.google.com/...?continue=<maps url>`) before the Maps redirect.
+ * Unwrap its `continue` target so the real Maps URL can be validated/followed.
+ */
+function unwrapGoogleRedirect(value: string): string {
+  try {
+    const url = new URL(value);
+    if (url.hostname.toLowerCase() === 'consent.google.com') {
+      const continued = url.searchParams.get('continue');
+      if (continued) {
+        const target = new URL(continued, 'https://www.google.com').toString();
+        if (isGoogleMapsUrl(target)) return target;
+      }
+    }
+  } catch {
+    // Let the caller's URL validation report a malformed redirect.
+  }
+  return value;
+}
+
+/**
+ * Follow a Google Maps short share link to its place URL, where the
  * coordinates live. Redirects may only stay on Google Maps hosts.
+ *
+ * The first redirect usually already contains the pin, so stop as soon as a
+ * coordinate-bearing URL appears instead of fetching the full Maps page.
  */
 async function resolveGoogleMapsUrl(input: string): Promise<string> {
   const start = input.trim();
@@ -68,6 +118,10 @@ async function resolveGoogleMapsUrl(input: string): Promise<string> {
 
   let current = start;
   for (let hop = 0; hop <= MAP_LINK_MAX_REDIRECTS; hop++) {
+    if (current !== start && hasGoogleMapsCoordinates(current)) {
+      return current;
+    }
+
     let response: Response;
     try {
       response = await fetch(current, {
@@ -80,6 +134,9 @@ async function resolveGoogleMapsUrl(input: string): Promise<string> {
         signal: AbortSignal.timeout(MAP_LINK_TIMEOUT_MS),
       });
     } catch (error) {
+      if (current !== start && !isShortGoogleMapsLink(current)) {
+        return current;
+      }
       throw new ErrorResponse(
         'SERVICE_UNAVAILABLE',
         'Could not reach Google Maps to expand that link right now.',
@@ -91,12 +148,24 @@ async function resolveGoogleMapsUrl(input: string): Promise<string> {
     const location = response.headers.get('location');
     await response.body?.cancel().catch(() => undefined);
     if (response.status < 300 || response.status >= 400 || !location) {
-      return current;
+      if (current !== start && !isShortGoogleMapsLink(current)) {
+        return current;
+      }
+      if (response.status === 429) {
+        throw new ErrorResponse(
+          'SERVICE_UNAVAILABLE',
+          'Google Maps is rate limiting link expansion right now. Try again shortly.',
+        );
+      }
+      throw new ErrorResponse(
+        'BAD_REQUEST',
+        'That link does not resolve to a Google Maps place.',
+      );
     }
 
     let next: string;
     try {
-      next = new URL(location, current).toString();
+      next = unwrapGoogleRedirect(new URL(location, current).toString());
     } catch {
       throw new ErrorResponse(
         'BAD_REQUEST',
@@ -112,10 +181,28 @@ async function resolveGoogleMapsUrl(input: string): Promise<string> {
     current = next;
   }
 
+  if (!isShortGoogleMapsLink(current)) return current;
   throw new ErrorResponse(
     'BAD_REQUEST',
     'That Google Maps link redirected too many times.',
   );
+}
+
+/**
+ * Resolve a short link for the `map_resolved_url` cache. Best effort: a save
+ * still succeeds when Google is unreachable, and the first map open/later list
+ * pass can fill the cache.
+ */
+async function resolveMapUrlForStorage(
+  mapUrl: string | null,
+): Promise<string | null> {
+  if (!mapUrl || !isShortGoogleMapsLink(mapUrl)) return null;
+  try {
+    const resolved = await resolveGoogleMapsUrl(mapUrl);
+    return isShortGoogleMapsLink(resolved) ? null : resolved;
+  } catch {
+    return null;
+  }
 }
 
 function asText(value: string | null): string {
@@ -193,6 +280,7 @@ const BLANK_ROW: ShowroomUpdate = {
   vehicle: null,
   map_url: null,
   map_label: null,
+  map_resolved_url: null,
   updated_by: null,
   updated_at: null,
 };
@@ -219,6 +307,9 @@ class ShowroomUpdateService {
   async list(): Promise<ServiceResponse<ShowroomUpdate>> {
     try {
       const documents = await this.repository.findAll();
+      // Existing short links are backfilled in the background, so the first
+      // board load is not held up by outbound Google requests.
+      void this.backfillMapLinks(documents).catch(() => undefined);
       return { success: true, documents };
     } catch (error) {
       return {
@@ -232,6 +323,37 @@ class ShowroomUpdateService {
               ),
       };
     }
+  }
+
+  /**
+   * Cache expanded targets for rows that already have a short map_url. Four
+   * workers at a time keep the first pass quick without hammering Google.
+   */
+  private async backfillMapLinks(rows: ShowroomUpdate[]): Promise<void> {
+    const queue = rows.filter(
+      (row): row is ShowroomUpdate & { map_url: string } =>
+        isShortGoogleMapsLink(row.map_url) && !row.map_resolved_url,
+    );
+    const worker = async () => {
+      while (queue.length > 0) {
+        const row = queue.shift();
+        if (!row) continue;
+        const resolved = await resolveMapUrlForStorage(row.map_url);
+        if (!resolved) continue;
+        try {
+          await this.repository.updateResolvedMapUrl(
+            row.update_id,
+            row.map_url,
+            resolved,
+          );
+        } catch {
+          // A cache write failure must never break the board.
+        }
+      }
+    };
+    await Promise.all(
+      Array.from({ length: Math.min(4, queue.length) }, () => worker()),
+    );
   }
 
   async history(
@@ -296,11 +418,19 @@ class ShowroomUpdateService {
         return { success: true, document: before };
       }
 
+      // Only resolve when the link itself changed; editing status or notes
+      // must not hit Google again. A changed link replaces the cached target.
+      const resolvedMapUrl =
+        clean.mapUrl === before.map_url
+          ? before.map_resolved_url
+          : await resolveMapUrlForStorage(clean.mapUrl);
+
       const document = await this.repository.save(
         updateId,
         clean,
         actor,
         changes,
+        resolvedMapUrl,
       );
 
       await ActivityLogService.logBy(actor, {
@@ -338,7 +468,13 @@ class ShowroomUpdateService {
     try {
       const clean = normalized(input);
       const changes = describeChanges(BLANK_ROW, clean);
-      const document = await this.repository.create(clean, actor, changes);
+      const resolvedMapUrl = await resolveMapUrlForStorage(clean.mapUrl);
+      const document = await this.repository.create(
+        clean,
+        actor,
+        changes,
+        resolvedMapUrl,
+      );
 
       await ActivityLogService.logBy(actor, {
         action: 'showroom_update.created',

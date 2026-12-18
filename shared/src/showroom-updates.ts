@@ -70,6 +70,12 @@ export type ShowroomUpdate = {
   map_url: string | null;
   /** What the pin is called in the chip/menu; null reads as "Google Maps". */
   map_label: string | null;
+  /**
+   * The expanded target of a short `map_url`, cached server-side once it has
+   * been resolved. The preview reads coordinates from this without asking
+   * Google again on every drawer open; null until it resolves.
+   */
+  map_resolved_url: string | null;
   /** Last edit's actor, shown in the drawer footer. */
   updated_by: string | null;
   updated_at: string | null;
