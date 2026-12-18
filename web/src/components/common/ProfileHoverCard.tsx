@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { roleLabel } from "@/components/layout/nav-items";
 import {
@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { employerLabel } from "@swiftslip/shared/org";
 import type { PhotoCrop, ProfileCard } from "@swiftslip/shared/types";
 
+import { PhotoPreviewDialog } from "./PhotoPreviewDialog";
 import { ProfileAvatar } from "./ProfileAvatar";
 
 type ProfileHoverCardProps = {
@@ -46,7 +47,8 @@ type ProfileHoverCardProps = {
  *
  * No link is drawn for another person: SwiftSlip has no per-person page, and an
  * underlined name that goes nowhere would be worse than a plain one. Only the
- * viewer's own name opens My Account.
+ * viewer's own name opens My Account. Any visible profile photo can be opened
+ * full-screen from the card, like a Showroom photo thumbnail.
  */
 export function ProfileHoverCard({
   userId,
@@ -92,6 +94,7 @@ function ProfileCardTrigger({
   // leaves the browser's tap default intact, keeps Radix's handler (which
   // could never cancel anything anyway) from running, and quiets the console.
   const faceRef = useRef<HTMLSpanElement>(null);
+  const [photoView, setPhotoView] = useState<{ src: string; title: string } | null>(null);
   useEffect(() => {
     const node = faceRef.current;
     if (!node) return;
@@ -101,60 +104,70 @@ function ProfileCardTrigger({
   }, []);
 
   return (
-    <HoverCard openDelay={120} closeDelay={80}>
-      <HoverCardTrigger asChild>
-        <span
-          ref={faceRef}
-          tabIndex={0}
-          aria-label={`Profile: ${name}`}
-          className={cn(
-            "inline-flex rounded-full align-top outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            className,
-          )}
+    <>
+      <HoverCard openDelay={120} closeDelay={80}>
+        <HoverCardTrigger asChild>
+          <span
+            ref={faceRef}
+            tabIndex={0}
+            aria-label={`Profile: ${name}`}
+            className={cn(
+              "inline-flex rounded-full align-top outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              className,
+            )}
+          >
+            <ProfileAvatar photo={photo} name={name} size={size} crop={crop} />
+          </span>
+        </HoverCardTrigger>
+        <HoverCardContent
+          side="bottom"
+          align="start"
+          sideOffset={2}
+          // The card starts 14 px left of the face so the caret, which stays
+          // centred on the face, lands on the card's straight edge instead of
+          // its rounded corner.
+          alignOffset={-14}
+          // If the viewport forces the card sideways and the caret can no longer
+          // sit on that edge, Radix hides it rather than let it point at nothing.
+          arrowPadding={14}
+          collisionPadding={12}
+          className="w-[19.5rem] max-w-[calc(100vw-1.5rem)] rounded-xl border bg-popover p-0 text-popover-foreground shadow-md"
         >
-          <ProfileAvatar photo={photo} name={name} size={size} crop={crop} />
-        </span>
-      </HoverCardTrigger>
-      <HoverCardContent
-        side="bottom"
-        align="start"
-        sideOffset={2}
-        // The card starts 14 px left of the face so the caret, which stays
-        // centred on the face, lands on the card's straight edge instead of
-        // its rounded corner.
-        alignOffset={-14}
-        // If the viewport forces the card sideways and the caret can no longer
-        // sit on that edge, Radix hides it rather than let it point at nothing.
-        arrowPadding={14}
-        collisionPadding={12}
-        className="w-[19.5rem] max-w-[calc(100vw-1.5rem)] rounded-xl border bg-popover p-0 text-popover-foreground shadow-md"
-      >
-        <ProfileCardBody
-          userId={userId}
-          name={name}
-          photo={photo}
-          crop={crop}
-          profileTo={profileTo}
-        />
-        {/*
+          <ProfileCardBody
+            userId={userId}
+            name={name}
+            photo={photo}
+            crop={crop}
+            profileTo={profileTo}
+            onViewPhoto={(src, title) => setPhotoView({ src, title })}
+          />
+          {/*
           The caret points at the face. Its base carries a short tail that paints
           over the card's top border, so the pointer opens into the card instead
           of standing on a line. Radix flips the whole glyph for the other sides.
         */}
-        <HoverCardArrow asChild width={16} height={8}>
-          <svg
-            width={16}
-            height={8}
-            viewBox="0 0 16 8"
-            aria-hidden="true"
-            className="overflow-visible fill-popover"
-          >
-            <path d="M0 -1.4 H16 V0 L8 8 L0 0 Z" />
-            <path d="M0 0 L8 8 L16 0" fill="none" strokeWidth={1} className="stroke-border" />
-          </svg>
-        </HoverCardArrow>
-      </HoverCardContent>
-    </HoverCard>
+          <HoverCardArrow asChild width={16} height={8}>
+            <svg
+              width={16}
+              height={8}
+              viewBox="0 0 16 8"
+              aria-hidden="true"
+              className="overflow-visible fill-popover"
+            >
+              <path d="M0 -1.4 H16 V0 L8 8 L0 0 Z" />
+              <path d="M0 0 L8 8 L16 0" fill="none" strokeWidth={1} className="stroke-border" />
+            </svg>
+          </HoverCardArrow>
+        </HoverCardContent>
+      </HoverCard>
+      <PhotoPreviewDialog
+        isOpen={photoView != null}
+        title={photoView?.title ?? name}
+        subtitle="Profile photo"
+        src={photoView?.src ?? null}
+        onClose={() => setPhotoView(null)}
+      />
+    </>
   );
 }
 
@@ -164,12 +177,14 @@ function ProfileCardBody({
   photo,
   crop,
   profileTo,
+  onViewPhoto,
 }: {
   userId: string;
   name: string;
   photo?: string | undefined;
   crop?: PhotoCrop | undefined;
   profileTo: "/profile" | "/admin/profile" | "/hr/profile";
+  onViewPhoto: (src: string, title: string) => void;
 }) {
   const session = useSession();
   const { card, loading, failed } = useProfileCard(userId);
@@ -181,7 +196,7 @@ function ProfileCardBody({
   if (failed || !card) {
     return (
       <>
-        <CardHeader name={name} photo={photo} crop={crop} position="" />
+        <CardHeader name={name} photo={photo} crop={crop} position="" onViewPhoto={onViewPhoto} />
         <p className="border-t px-4 py-3 text-[13px] text-muted-foreground">
           Directory details aren&apos;t available.
         </p>
@@ -195,6 +210,7 @@ function ProfileCardBody({
       fallbackName={name}
       isSelf={session?.id === userId}
       profileTo={profileTo}
+      onViewPhoto={onViewPhoto}
     />
   );
 }
@@ -204,11 +220,13 @@ function ProfileCardDetails({
   fallbackName,
   isSelf,
   profileTo,
+  onViewPhoto,
 }: {
   card: ProfileCard;
   fallbackName: string;
   isSelf: boolean;
   profileTo: "/profile" | "/admin/profile" | "/hr/profile";
+  onViewPhoto: (src: string, title: string) => void;
 }) {
   // A deleted profile row leaves the account without a name; the list already
   // knows one (the actor name on a log row), so the card keeps showing it.
@@ -223,6 +241,7 @@ function ProfileCardDetails({
         position={card.position}
         isSelf={isSelf}
         profileTo={profileTo}
+        onViewPhoto={onViewPhoto}
       />
       <dl className="space-y-2 border-t px-4 py-3.5">
         <CardRow label="Role" value={roleLabel(card.role)} />
@@ -242,6 +261,7 @@ function CardHeader({
   position,
   isSelf = false,
   profileTo = "/profile",
+  onViewPhoto,
 }: {
   name: string;
   photo?: string | undefined;
@@ -249,15 +269,34 @@ function CardHeader({
   position: string;
   isSelf?: boolean;
   profileTo?: "/profile" | "/admin/profile" | "/hr/profile";
+  onViewPhoto?: (src: string, title: string) => void;
 }) {
+  const avatar = <ProfileAvatar photo={photo} name={name} size={40} crop={crop} />;
+
   return (
     <div className="flex items-center gap-3 p-4">
-      <ProfileAvatar photo={photo} name={name} size={40} crop={crop} />
+      {photo && onViewPhoto ? (
+        <button
+          type="button"
+          aria-label={`View ${name}'s profile photo`}
+          title="View profile photo"
+          onClick={(event) => {
+            event.stopPropagation();
+            onViewPhoto(photo, name);
+          }}
+          className="inline-flex shrink-0 cursor-zoom-in rounded-full outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          {avatar}
+        </button>
+      ) : (
+        avatar
+      )}
       <div className="min-w-0">
         <p className="flex items-center gap-1.5 text-[15px] leading-tight font-semibold">
           {isSelf ? (
             <Link
               to={profileTo}
+              onClick={(event) => event.stopPropagation()}
               className="inline-flex min-w-0 items-center gap-1 rounded-sm outline-none hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="truncate">{name}</span>

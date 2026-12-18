@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, Pencil, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { Eye, Search, ShieldCheck } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { deleteCode, upsertCode } from "@/api/access-codes.functions";
@@ -40,6 +40,7 @@ import type { Role } from "@swiftslip/shared/types";
 import { accessCodesQueryOptions, orgOptionsQueryOptions } from "../queries";
 import { displayDepartment, isIncomplete, sortUsers, type RosterFilter } from "../lib/roster";
 import { AdminUsersSkeleton } from "./AdminSkeletons";
+import { UserActionsMenu } from "./UserActionsMenu";
 import { PASSWORD_MIN_LENGTH } from "@swiftslip/shared/schemas";
 
 type Account = {
@@ -318,7 +319,11 @@ export function UserManagement() {
                   const incomplete = isIncomplete(a, orgLists);
                   const shownDepartment = displayDepartment(a, orgLists);
                   return (
-                    <tr key={a.id} className="border-b transition-colors hover:bg-muted/30">
+                    <tr
+                      key={a.id}
+                      className="cursor-pointer border-b transition-colors hover:bg-muted/30"
+                      onClick={() => setEditing({ ...a, role: a.role as Role })}
+                    >
                       <td className="py-5 pr-4 align-middle text-sm whitespace-nowrap tabular-nums">
                         {a.id_number}
                       </td>
@@ -422,28 +427,12 @@ export function UserManagement() {
                         {a.last_signin_at ? formatDateTime(new Date(a.last_signin_at)) : "Never"}
                       </td>
                       <td className="py-5 align-middle">
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
-                            aria-label={`Edit ${a.id_number}`}
-                            title="Edit"
-                            onClick={() => setEditing({ ...a, role: a.role as Role })}
-                          >
-                            <Pencil className="size-4" aria-hidden="true" />
-                          </button>
-                          {isYou ? null : (
-                            <button
-                              type="button"
-                              className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive active:scale-95"
-                              aria-label={`Remove ${a.id_number}`}
-                              title="Remove"
-                              onClick={() => setRemoving({ ...a, role: a.role as Role })}
-                            >
-                              <Trash2 className="size-4" aria-hidden="true" />
-                            </button>
-                          )}
-                        </div>
+                        <UserActionsMenu
+                          idNumber={a.id_number}
+                          isYou={isYou}
+                          onEdit={() => setEditing({ ...a, role: a.role as Role })}
+                          onRemove={() => setRemoving({ ...a, role: a.role as Role })}
+                        />
                       </td>
                     </tr>
                   );
@@ -465,7 +454,11 @@ export function UserManagement() {
               const incomplete = isIncomplete(a);
               const shownDepartment = displayDepartment(a);
               return (
-                <div key={a.id} className="border-b py-4">
+                <div
+                  key={a.id}
+                  className="cursor-pointer border-b py-4"
+                  onClick={() => setEditing({ ...a, role: a.role as Role })}
+                >
                   <div className="flex min-w-0 items-start gap-3">
                     {a.full_name ? (
                       <ProfileHoverCard
@@ -506,27 +499,13 @@ export function UserManagement() {
                         </span>
                       ) : null}
                     </div>
-                    <div className="flex shrink-0 items-center gap-0.5">
-                      <button
-                        type="button"
-                        className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
-                        aria-label={`Edit ${a.id_number}`}
-                        title="Edit"
-                        onClick={() => setEditing({ ...a, role: a.role as Role })}
-                      >
-                        <Pencil className="size-4" aria-hidden="true" />
-                      </button>
-                      {isYou ? null : (
-                        <button
-                          type="button"
-                          className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive active:scale-95"
-                          aria-label={`Remove ${a.id_number}`}
-                          title="Remove"
-                          onClick={() => setRemoving({ ...a, role: a.role as Role })}
-                        >
-                          <Trash2 className="size-4" aria-hidden="true" />
-                        </button>
-                      )}
+                    <div className="flex shrink-0 items-center">
+                      <UserActionsMenu
+                        idNumber={a.id_number}
+                        isYou={isYou}
+                        onEdit={() => setEditing({ ...a, role: a.role as Role })}
+                        onRemove={() => setRemoving({ ...a, role: a.role as Role })}
+                      />
                     </div>
                   </div>
 
